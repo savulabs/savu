@@ -1,0 +1,7 @@
+overrides:
+  vite: ^6.4.6
+  vite-node: ^3.2.4
+
+allowBuilds:
+  esbuild: true
+  spawn-sync: false

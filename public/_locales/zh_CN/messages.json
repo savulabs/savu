@@ -1,0 +1,23 @@
+{
+  "extName": {
+    "message": "Savu · 网页素材采集与取用"
+  },
+  "extDescription": {
+    "message": "悬停、拖拽或批量保存网页原图、无损 DASH/M3U8 视频、音频、截图与 HTML，直存绿联/飞牛/群晖等私有 NAS、百度网盘、OneDrive 或本地，并支持跨网页选件回传。"
+  },
+  "actionTitle": {
+    "message": "打开 Savu 采集侧边栏"
+  },
+  "toggleBlacklistDesc": {
+    "message": "一键屏蔽/恢复当前网站的 Savu 网页入口"
+  },
+  "captureRegionDesc": {
+    "message": "区域框选截图并保存"
+  },
+  "captureVisibleDesc": {
+    "message": "截取当前可见页面并保存"
+  },
+  "captureFullpageDesc": {
+    "message": "滚动截取整页长图并保存"
+  }
+}

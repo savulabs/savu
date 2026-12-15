@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="cBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#175843"/>
+      <stop offset="60%" stop-color="#0f382a"/>
+      <stop offset="100%" stop-color="#09241b"/>
+    </linearGradient>
+    <radialGradient id="cGlow" cx="82%" cy="18%" r="60%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#cBg)"/>
+  <rect width="128" height="128" rx="30" fill="url(#cGlow)"/>
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="none" stroke="#6ee7b7" stroke-opacity="0.24" stroke-width="2"/>
+  <!-- Back layered media frame -->
+  <rect x="28" y="24" width="60" height="46" rx="12" fill="#34d399" fill-opacity="0.30" stroke="#6ee7b7" stroke-width="3.5"/>
+  <circle cx="44" cy="39" r="4.5" fill="#a7f3d0"/>
+  <!-- Front overlapping media card -->
+  <rect x="40" y="54" width="62" height="50" rx="13" fill="#ffffff"/>
+  <!-- Downward archive arrow -->
+  <path d="M71 67 V89 M61 80 L71 90 L81 80" fill="none" stroke="#176249" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

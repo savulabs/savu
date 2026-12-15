@@ -1,0 +1,23 @@
+{
+  "extName": {
+    "message": "Savu · Web素材の保存＆再利用"
+  },
+  "extDescription": {
+    "message": "Webページの画像、無劣化DASH/M3U8動画、音声、スクリーンショット、HTMLをローカルPC・NAS（WebDAV）・OneDrive・Dropbox・Google Driveへ直接保存し、あらゆるアップロード欄で再利用できます。"
+  },
+  "actionTitle": {
+    "message": "Savu サイドパネルを開く"
+  },
+  "toggleBlacklistDesc": {
+    "message": "現在のサイトで Savu の表示を非表示／復元する"
+  },
+  "captureRegionDesc": {
+    "message": "選択した範囲をスクリーンショット撮影して保存"
+  },
+  "captureVisibleDesc": {
+    "message": "表示中の画面をスクリーンショット撮影して保存"
+  },
+  "captureFullpageDesc": {
+    "message": "ページ全体をスクロール撮影して保存"
+  }
+}

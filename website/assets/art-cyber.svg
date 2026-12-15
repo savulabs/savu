@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#070a19"/>
+      <stop offset="62%" stop-color="#141e42"/>
+      <stop offset="100%" stop-color="#1b3a52"/>
+    </linearGradient>
+    <radialGradient id="glowC" cx="30%" cy="62%" r="42%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowM" cx="76%" cy="54%" r="38%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.44"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#night)"/>
+  <rect width="640" height="400" fill="url(#glowC)"/>
+  <rect width="640" height="400" fill="url(#glowM)"/>
+  <!-- Perspective grid floor -->
+  <g stroke="#38bdf8" stroke-opacity="0.24" stroke-width="1">
+    <line x1="0" y1="305" x2="640" y2="305"/><line x1="0" y1="325" x2="640" y2="325"/>
+    <line x1="0" y1="352" x2="640" y2="352"/><line x1="0" y1="386" x2="640" y2="386"/>
+    <line x1="320" y1="290" x2="40" y2="400"/><line x1="320" y1="290" x2="180" y2="400"/>
+    <line x1="320" y1="290" x2="320" y2="400"/><line x1="320" y1="290" x2="460" y2="400"/>
+    <line x1="320" y1="290" x2="600" y2="400"/>
+  </g>
+  <!-- Skyline towers -->
+  <g fill="#0c1328">
+    <rect x="34" y="132" width="66" height="173" rx="3"/>
+    <rect x="114" y="88" width="78" height="217" rx="3"/>
+    <rect x="206" y="148" width="58" height="157" rx="3"/>
+    <rect x="282" y="64" width="84" height="241" rx="4"/>
+    <rect x="382" y="116" width="72" height="189" rx="3"/>
+    <rect x="468" y="96" width="68" height="209" rx="3"/>
+    <rect x="550" y="152" width="62" height="153" rx="3"/>
+  </g>
+  <!-- Neon windows & strips -->
+  <g fill="#38bdf8" opacity="0.82">
+    <rect x="128" y="108" width="50" height="5" rx="2"/><rect x="128" y="122" width="32" height="5" rx="2"/>
+    <rect x="298" y="86" width="52" height="6" rx="3"/><rect x="298" y="102" width="52" height="4" rx="2" opacity="0.5"/>
+    <rect x="298" y="116" width="38" height="4" rx="2" opacity="0.65"/>
+  </g>
+  <g fill="#e879f9" opacity="0.8">
+    <rect x="396" y="138" width="44" height="5" rx="2"/><rect x="484" y="118" width="36" height="6" rx="3"/>
+    <rect x="48" y="156" width="38" height="4" rx="2"/>
+  </g>
+  <rect x="282" y="64" width="84" height="3" fill="#67e8f9"/>
+  <rect x="468" y="96" width="68" height="3" fill="#f0abfc"/>
+</svg>

@@ -1,0 +1,14 @@
+{
+  "name": "savu-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:docs": "vitepress dev docs-site --port 4174",
+    "build:docs": "vitepress build docs-site",
+    "build": "node build.mjs",
+    "preview": "node preview.mjs"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.3"
+  }
+}

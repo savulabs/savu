@@ -1,0 +1,23 @@
+{
+  "extName": {
+    "message": "Savu · 웹 파일 저장 및 재사용"
+  },
+  "extDescription": {
+    "message": "웹 이미지, 무손실 DASH/M3U8 동영상, 오디오, 스크린샷 및 HTML을 로컬 컴퓨터, NAS(WebDAV), OneDrive, Dropbox, Google Drive로 바로 저장하고 웹페이지 업로드 창에서 재사용하세요."
+  },
+  "actionTitle": {
+    "message": "Savu 사이드 패널 열기"
+  },
+  "toggleBlacklistDesc": {
+    "message": "현재 사이트에서 Savu 오버레이 숨기기 또는 복원"
+  },
+  "captureRegionDesc": {
+    "message": "선택한 화면 영역을 캡처하여 저장"
+  },
+  "captureVisibleDesc": {
+    "message": "보이는 페이지 영역을 캡처하여 저장"
+  },
+  "captureFullpageDesc": {
+    "message": "전체 스크롤 페이지 스크린샷을 캡처하여 저장"
+  }
+}

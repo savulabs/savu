@@ -1,0 +1,23 @@
+{
+  "extName": {
+    "message": "Savu · Save & Reuse Web Files"
+  },
+  "extDescription": {
+    "message": "Save web images, videos, audio, screenshots & HTML to Local, NAS (WebDAV), OneDrive, Dropbox or Google Drive & reuse anywhere."
+  },
+  "actionTitle": {
+    "message": "Open Savu Side Panel"
+  },
+  "toggleBlacklistDesc": {
+    "message": "Hide or restore Savu overlay on the current site"
+  },
+  "captureRegionDesc": {
+    "message": "Capture selected screen region and save"
+  },
+  "captureVisibleDesc": {
+    "message": "Capture visible page area and save"
+  },
+  "captureFullpageDesc": {
+    "message": "Capture full scrolling page screenshot and save"
+  }
+}

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3b1d2e"/>
+      <stop offset="48%" stop-color="#8c3b4a"/>
+      <stop offset="100%" stop-color="#e89c60"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="68%" cy="38%" r="36%">
+      <stop offset="0%" stop-color="#fff4d6"/>
+      <stop offset="38%" stop-color="#fdba74" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dune1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#b45349"/>
+      <stop offset="100%" stop-color="#4c1d2e"/>
+    </linearGradient>
+    <linearGradient id="dune2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7c2d3c"/>
+      <stop offset="100%" stop-color="#230d19"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <circle cx="435" cy="148" r="148" fill="url(#sun)"/>
+  <circle cx="435" cy="148" r="46" fill="#fff7ed" opacity="0.95"/>
+  <!-- Architectural arch framing the sunset -->
+  <path d="M0 245 Q170 185 335 235 T640 218 L640 400 L0 400 Z" fill="url(#dune1)"/>
+  <path d="M0 300 Q210 238 415 295 T640 272 L640 400 L0 400 Z" fill="url(#dune2)"/>
+  <path d="M168 395 L168 185 A110 110 0 0 1 388 185 L388 395" fill="none" stroke="#ffedd5" stroke-opacity="0.22" stroke-width="2"/>
+  <path d="M0 348 Q240 310 470 356 T640 344 L640 400 L0 400 Z" fill="#180a13"/>
+</svg>

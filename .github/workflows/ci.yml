@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: 'Simulate build failure (test Feishu failure notification)'
+        type: boolean
+        required: false
+        default: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Simulate build failure (manual test)
+        if: github.event_name == 'workflow_dispatch' && inputs.simulate_failure
+        run: |
+          echo "Simulating CI failure to test Feishu alert..."
+          exit 1
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Run unit tests
+        run: pnpm test
+
+      - name: Build Chrome Web Store edition
+        run: pnpm run build:chrome-store
+
+      - name: Build Full edition
+        run: pnpm run build:full
+
+      - name: Notify Feishu on failure
+        if: failure()
+        env:
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          FEISHU_WEBHOOK_SECRET: ${{ secrets.FEISHU_WEBHOOK_SECRET }}
+          GH_WORKFLOW: ${{ github.workflow }}
+          GH_REPO: ${{ github.repository }}
+          GH_REF: ${{ github.ref_name }}
+          GH_SHA: ${{ github.sha }}
+          GH_ACTOR: ${{ github.actor }}
+          GH_COMMIT_MSG: ${{ github.event.head_commit.message || (inputs.simulate_failure && '[Manual test] Simulated CI failure') || '' }}
+          GH_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node -e '
+            const crypto = require("node:crypto");
+            const url = (process.env.FEISHU_WEBHOOK_URL || "").trim();
+            if (!url) {
+              console.log("FEISHU_WEBHOOK_URL not set, skipping notification.");
+              process.exit(0);
+            }
+            const secret = (process.env.FEISHU_WEBHOOK_SECRET || "").trim();
+            const shortSha = (process.env.GH_SHA || "").slice(0, 7);
+            const firstLine = (process.env.GH_COMMIT_MSG || "").split("\n")[0] || "(no message)";
+            const payload = {
+              msg_type: "interactive",
+              card: {
+                header: {
+                  template: "red",
+                  title: {
+                    tag: "plain_text",
+                    content: `❌ Savu 构建失败 · ${process.env.GH_WORKFLOW}`,
+                  },
+                },
+                elements: [
+                  {
+                    tag: "markdown",
+                    content: [
+                      `**仓库**：${process.env.GH_REPO}`,
+                      `**分支 / 标签**：\`${process.env.GH_REF}\``,
+                      `**提交**：\`${shortSha}\` ${firstLine}`,
+                      `**触发人**：${process.env.GH_ACTOR}`,
+                    ].join("\n"),
+                  },
+                  {
+                    tag: "action",
+                    actions: [
+                      {
+                        tag: "button",
+                        type: "danger",
+                        text: { tag: "plain_text", content: "查看失败日志" },
+                        url: process.env.GH_RUN_URL,
+                      },
+                    ],
+                  },
+                ],
+              },
+            };
+            if (secret) {
+              const timestamp = String(Math.floor(Date.now() / 1000));
+              const sign = crypto
+                .createHmac("sha256", `${timestamp}\n${secret}`)
+                .update("")
+                .digest("base64");
+              payload.timestamp = timestamp;
+              payload.sign = sign;
+            }
+            fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            })
+              .then(async (res) => {
+                const text = await res.text();
+                console.log("Feishu response:", res.status, text);
+                if (!res.ok) process.exit(1);
+              })
+              .catch((err) => {
+                console.error("Feishu notify failed:", err);
+                process.exit(1);
+              });
+          '

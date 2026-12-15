@@ -1,0 +1,58 @@
+{
+  "name": "savu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Collect web images, lossless DASH/M3U8 videos, audio, screenshots, and HTML snapshots straight to Local, Private NAS (WebDAV), OneDrive, Dropbox, or Google Drive — and reuse them across web uploads.",
+  "homepage": "https://savu.top/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/savulabs/savu.git"
+  },
+  "author": "theo <theoworks2@gmail.com>",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "dev:edge": "wxt -b edge",
+    "build": "wxt build",
+    "build:chrome-store": "VITE_STORE_FLAVOR=chrome-store wxt build",
+    "build:full": "VITE_STORE_FLAVOR=full wxt build",
+    "build:edge": "VITE_STORE_FLAVOR=full wxt build -b edge",
+    "zip": "wxt zip",
+    "zip:chrome-store": "VITE_STORE_FLAVOR=chrome-store wxt zip",
+    "sync:website-zip": "pnpm run build:full && mkdir -p website/downloads && rm -f website/downloads/savu-latest.zip && (cd .output/chrome-mv3 && zip -qr ../../website/downloads/savu-latest.zip .)",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "changelog": "commit-and-tag-version --skip.bump --skip.commit --skip.tag --dry-run",
+    "release": "commit-and-tag-version",
+    "release:patch": "commit-and-tag-version --release-as patch",
+    "release:minor": "commit-and-tag-version --release-as minor",
+    "release:major": "commit-and-tag-version --release-as major",
+    "release:dry": "commit-and-tag-version --dry-run",
+    "postinstall": "wxt prepare"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.0",
+    "@headless-tree/core": "^1.8.1",
+    "@headless-tree/react": "^1.8.1",
+    "@mediabunny/mp3-encoder": "^1.66.5",
+    "fflate": "^0.8.3",
+    "lucide-react": "^0.511.0",
+    "mediabunny": "^1.66.5",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@types/chrome": "^0.3.9",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@wxt-dev/module-react": "1.1.3",
+    "commit-and-tag-version": "^13.5.0",
+    "tailwindcss": "^4.1.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.4.6",
+    "vitest": "^5.1.2",
+    "wxt": "^0.20.6"
+  }
+}

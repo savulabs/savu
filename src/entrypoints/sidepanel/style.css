@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+:root {
+  --savu-bg: #f8faf8;
+  --savu-accent: #176249;
+  --savu-accent-soft: #e3eee8;
+  --savu-border: #cbd8d0;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 13px;
+}

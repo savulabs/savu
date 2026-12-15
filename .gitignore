@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# WXT & Website build outputs
+.wxt/
+.output/
+dist/
+dist-release/
+dist-store/
+website/dist/
+website/docs-site/.vitepress/cache/
+website/docs-site/.vitepress/dist/
+
+# Logs & temp
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*.local
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Local extension signing private keys
+.keys/
+*.pem
+
+# Local docs, except README translations and cover asset
+/docs/*
+!/docs/README.*.md
+!/docs/readme-cover.webp

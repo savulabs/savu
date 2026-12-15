@@ -1,0 +1,20 @@
+{
+  "header": "# Changelog\n\nAll notable changes to **Savu** will be documented in this file.\n\nThe format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).\n",
+  "commitAll": true,
+  "types": [
+    { "type": "feat", "section": "✨ Features" },
+    { "type": "fix", "section": "🐛 Bug Fixes" },
+    { "type": "perf", "section": "⚡ Performance" },
+    { "type": "refactor", "section": "♻️ Refactor" },
+    { "type": "docs", "section": "📝 Documentation" },
+    { "type": "chore", "section": "🔧 Maintenance", "hidden": false },
+    { "type": "ci", "section": "🔧 Maintenance", "hidden": false },
+    { "type": "build", "section": "🔧 Maintenance", "hidden": false },
+    { "type": "style", "hidden": true },
+    { "type": "test", "hidden": true }
+  ],
+  "scripts": {
+    "prerelease": "pnpm test && pnpm run typecheck && pnpm run build:chrome-store",
+    "postchangelog": "pnpm run sync:website-zip && git add website/downloads/savu-latest.zip"
+  }
+}

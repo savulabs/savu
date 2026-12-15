@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#192822"/>
+      <stop offset="55%" stop-color="#274036"/>
+      <stop offset="100%" stop-color="#101b17"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vase" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5f5f4"/>
+      <stop offset="60%" stop-color="#d6d3d1"/>
+      <stop offset="100%" stop-color="#78716c"/>
+    </linearGradient>
+    <linearGradient id="orb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6ee7b7"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#wall)"/>
+  <!-- Warm architectural light shaft -->
+  <polygon points="0,0 320,0 560,400 180,400" fill="url(#beam)"/>
+  <!-- Plinth & table -->
+  <rect x="0" y="290" width="640" height="110" fill="#0d1713"/>
+  <line x1="0" y1="290" x2="640" y2="290" stroke="#6ee7b7" stroke-opacity="0.22" stroke-width="1.5"/>
+  <!-- Minimalist architectural arch & ceramic objects -->
+  <rect x="135" y="198" width="128" height="110" rx="6" fill="#1e3129" stroke="#6ee7b7" stroke-opacity="0.2"/>
+  <circle cx="348" cy="242" r="56" fill="url(#orb)"/>
+  <circle cx="332" cy="224" r="14" fill="#d1fae5" opacity="0.45"/>
+  <path d="M446 294 C432 252 440 205 462 172 L498 172 C520 205 528 252 514 294 Z" fill="url(#vase)"/>
+  <ellipse cx="480" cy="172" rx="18" ry="5" fill="#e7e5e4"/>
+  <!-- Botanical leaf accent -->
+  <path d="M480 172 C478 130 452 102 426 88" fill="none" stroke="#86efac" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M480 172 C486 125 516 96 544 86" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="445" cy="112" rx="16" ry="7" transform="rotate(-35 445 112)" fill="#34d399" opacity="0.8"/>
+  <ellipse cx="520" cy="108" rx="18" ry="7" transform="rotate(32 520 108)" fill="#6ee7b7" opacity="0.75"/>
+</svg>

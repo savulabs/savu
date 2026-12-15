@@ -1,0 +1,23 @@
+{
+  "extName": {
+    "message": "Savu · Web-Dateien speichern & nutzen"
+  },
+  "extDescription": {
+    "message": "Web-Bilder, Videos, Audio, Screenshots & HTML lokal, auf NAS (WebDAV), OneDrive, Dropbox oder Google Drive sichern & nutzen."
+  },
+  "actionTitle": {
+    "message": "Savu-Seitenleiste öffnen"
+  },
+  "toggleBlacklistDesc": {
+    "message": "Savu-Overlay auf dieser Website ausblenden oder wiederherstellen"
+  },
+  "captureRegionDesc": {
+    "message": "Ausgewählten Bildschirmbereich aufnehmen und speichern"
+  },
+  "captureVisibleDesc": {
+    "message": "Sichtbaren Seitenbereich aufnehmen und speichern"
+  },
+  "captureFullpageDesc": {
+    "message": "Scroll-Screenshot der gesamten Seite aufnehmen und speichern"
+  }
+}

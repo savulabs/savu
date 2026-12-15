@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="google-site-verification" content="gBl88qtJnWMyskjBWK39rmye3PTPUjjNeOlZQkaawn4" />
+    <title>Savu · Save &amp; Reuse Web Files</title>
+    <meta
+      name="description"
+      content="Collect web images, lossless DASH/HLS videos, audio, screenshots, and HTML snapshots directly to Local, NAS (WebDAV), OneDrive, Dropbox, or Google Drive — and reuse them in any webpage upload box."
+    />
+    <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- Ambient Lighting & Grid -->
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="ambient-grid"></div>
+      <div class="ambient-orb orb-1"></div>
+      <div class="ambient-orb orb-2"></div>
+      <div class="ambient-orb orb-3"></div>
+    </div>
+
+    <!-- Sticky Glass Navbar -->
+    <header class="site-header">
+      <div class="wrap nav">
+        <a class="brand" href="#">
+          <img src="./logo.svg" alt="Savu Logo" />
+          <span>Savu</span>
+        </a>
+        <nav class="nav-links">
+          <a href="./docs/" data-doc-path="" data-i18n="nav.docs">Docs</a>
+          <a href="https://github.com/savulabs/savu" target="_blank" rel="noreferrer">GitHub</a>
+        </nav>
+        <div class="nav-actions">
+          <div id="langMenu" class="lang-menu">
+            <button
+              id="langToggle"
+              class="lang-btn"
+              type="button"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-label="Language"
+            >
+              <span class="lang-globe" aria-hidden="true">🌐</span>
+              <span id="langCurrentLabel">English</span>
+              <span class="lang-caret" aria-hidden="true">▾</span>
+            </button>
+            <div id="langDropdown" class="lang-dropdown" role="listbox" aria-label="Choose language">
+              <button class="lang-option" type="button" role="option" data-lang="zh-CN">简体中文</button>
+              <button class="lang-option" type="button" role="option" data-lang="zh-TW">繁體中文</button>
+              <button class="lang-option" type="button" role="option" data-lang="en">English</button>
+              <button class="lang-option" type="button" role="option" data-lang="ja">日本語</button>
+              <button class="lang-option" type="button" role="option" data-lang="ko">한국어</button>
+              <button class="lang-option" type="button" role="option" data-lang="de">Deutsch</button>
+            </div>
+          </div>
+          <a class="nav-cta" href="#download" data-i18n="nav.download">Get Savu</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- HERO SECTION -->
+      <section class="hero">
+        <div class="hero-eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span data-i18n="hero.badge">Save + Use · Local-First Chrome &amp; Edge Extension · Zero Cloud Relay</span>
+        </div>
+
+        <h1>
+          <span class="hero-line" data-i18n="hero.titleLine1">Save Web Images, Videos, Audio &amp; Shots</span>
+          <span class="hero-line">
+            <span data-i18n="hero.titleLine2">straight to</span>
+            <span id="heroKeyword" class="hero-keyword">Your NAS</span>
+          </span>
+        </h1>
+
+        <p class="hero-desc" data-i18n="hero.desc">
+          Skip download-and-reupload. Save webpage images, lossless DASH/M3U8 videos with subtitles, audio, screenshots, and HTML straight to Private NAS, OneDrive, Dropbox, Google Drive, or Local — and reuse them inside any webpage upload box.
+        </p>
+
+        <div class="cta-row" style="margin-bottom: 42px;">
+          <a class="btn btn-glow" href="#download" data-i18n="hero.download">Download Extension →</a>
+          <a class="btn btn-glass" href="./docs/" data-doc-path="" data-i18n="hero.docs">📖 Setup &amp; Docs</a>
+          <a
+            class="btn btn-glass"
+            href="https://github.com/savulabs/savu"
+            target="_blank"
+            rel="noreferrer"
+            data-i18n="hero.github"
+          >
+            GitHub
+          </a>
+        </div>
+
+        <!-- HERO PROMO VIDEO CENTERPIECE (BILINGUAL ZH / EN) -->
+        <div id="video" class="hero-stage-wrap">
+          <div class="hero-stage-glow"></div>
+          <div class="promo-shell hero-promo-shell">
+            <div class="promo-bar">
+              <div class="promo-bar-left">
+                <span class="tl tl-r"></span>
+                <span class="tl tl-y"></span>
+                <span class="tl tl-g"></span>
+                <span class="promo-bar-title">
+                  <img src="./logo.svg" alt="" width="16" height="16" />
+                  <span data-i18n="video.barTitle">Savu Product Walkthrough · 1080p HD</span>
+                </span>
+              </div>
+              <div class="promo-lang-switch" role="tablist" aria-label="Video language">
+                <button class="promo-lang-btn" type="button" data-video-lang="zh" role="tab" aria-selected="false">中文版</button>
+                <button class="promo-lang-btn active" type="button" data-video-lang="en" role="tab" aria-selected="true">English</button>
+              </div>
+            </div>
+
+            <div class="promo-stage" id="promoStage">
+              <video
+                id="promoVideo"
+                class="promo-video"
+                controls
+                playsinline
+                preload="metadata"
+                poster="./videos/savu-promo-en-poster.webp"
+                src="./videos/savu-promo-en.mp4"
+              ></video>
+              <button id="promoPlayBtn" class="promo-play-overlay" type="button" aria-label="Play product video">
+                <span class="promo-play-circle">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="8 5 19 12 8 19 8 5" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           PILLAR 1: SAVE EVERYTHING ON THE WEB
+           ========================================================= -->
+      <section id="save" class="reveal">
+        <div class="sec-eyebrow" data-i18n="save.eyebrow">SAVE · COLLECT ANYTHING</div>
+        <h2 class="sec-title" data-i18n="save.title">Images, lossless videos, audio, screenshots &amp; pages — all in one click</h2>
+        <p class="sec-sub" data-i18n="save.sub">
+          Everything you see or play on any webpage can be previewed, renamed, converted, and archived straight to your target vault.
+        </p>
+
+        <div class="save-grid">
+          <!-- Card 1: Images -->
+          <article
+            class="save-card"
+            style="--card-glow: rgba(16, 185, 129, 0.22); --card-accent: rgba(52, 211, 153, 0.5); --icon-bg: rgba(16, 185, 129, 0.16); --icon-border: rgba(52, 211, 153, 0.4); --icon-fg: #6ee7b7; --icon-shadow: rgba(16, 185, 129, 0.25);"
+          >
+            <div class="save-card-top">
+              <div class="save-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="3" />
+                  <circle cx="8.5" cy="9.5" r="1.6" fill="currentColor" stroke="none" />
+                  <path d="M21 15.5l-4.8-4.6a1.4 1.4 0 0 0-2 0L6 19" />
+                </svg>
+              </div>
+              <span class="save-card-kicker" data-i18n="sv1.kicker">IMAGES &amp; GALLERIES</span>
+            </div>
+            <h3 data-i18n="sv1.title">Original Images &amp; Format Conversion</h3>
+            <p data-i18n="sv1.desc">
+              Capture full-resolution images via hover pill, drag-drop, or infinite-scroll batch collection. Automatically convert WebP/AVIF into PNG/JPG while preserving animated GIFs untouched.
+            </p>
+            <div class="save-pills">
+              <span class="save-pill" data-i18n="sv1.p1">WebP / AVIF → PNG / JPG</span>
+              <span class="save-pill" data-i18n="sv1.p2">Animated GIF Preserved</span>
+              <span class="save-pill" data-i18n="sv1.p3">Auto Subfolder &amp; Batch ZIP</span>
+            </div>
+          </article>
+
+          <!-- Card 2: Videos & Streams -->
+          <article
+            class="save-card"
+            style="--card-glow: rgba(56, 189, 248, 0.22); --card-accent: rgba(56, 189, 248, 0.5); --icon-bg: rgba(14, 165, 233, 0.16); --icon-border: rgba(56, 189, 248, 0.4); --icon-fg: #7dd3fc; --icon-shadow: rgba(14, 165, 233, 0.25);"
+          >
+            <div class="save-card-top">
+              <div class="save-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2.5" y="5" width="19" height="14" rx="3" />
+                  <polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none" />
+                </svg>
+              </div>
+              <span class="save-card-kicker" data-i18n="sv2.kicker">VIDEO &amp; STREAMS</span>
+            </div>
+            <h3 data-i18n="sv2.title">Lossless DASH / M3U8 Videos &amp; Subtitles</h3>
+            <p data-i18n="sv2.desc">
+              Sniff and pair split DASH video+audio tracks (Bilibili, TikTok / Douyin) into lossless MP4, stream multi-GB HLS/M3U8 directly to disk (OPFS) without RAM crashes, co-save .srt subtitles in a folder, and preview/rename before saving.
+            </p>
+            <div class="save-pills">
+              <span class="save-pill" data-i18n="sv2.p1">DASH + HLS Lossless MP4</span>
+              <span class="save-pill" data-i18n="sv2.p2">Multi-GB OPFS Streaming</span>
+              <span class="save-pill" data-i18n="sv2.p3">Co-Save .SRT Subtitles</span>
+              <span class="save-pill" data-i18n="sv2.p4">Preview &amp; Rename Modal</span>
+            </div>
+          </article>
+
+          <!-- Card 3: Audio -->
+          <article
+            class="save-card"
+            style="--card-glow: rgba(168, 85, 247, 0.22); --card-accent: rgba(192, 132, 252, 0.5); --icon-bg: rgba(168, 85, 247, 0.16); --icon-border: rgba(192, 132, 252, 0.4); --icon-fg: #d8b4fe; --icon-shadow: rgba(168, 85, 247, 0.25);"
+          >
+            <div class="save-card-top">
+              <div class="save-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18V5l12-2v13" />
+                  <circle cx="6" cy="18" r="3" />
+                  <circle cx="18" cy="16" r="3" />
+                </svg>
+              </div>
+              <span class="save-card-kicker" data-i18n="sv3.kicker">AUDIO &amp; PODCASTS</span>
+            </div>
+            <h3 data-i18n="sv3.title">Web Audio &amp; Auto MP3 Export</h3>
+            <p data-i18n="sv3.desc">
+              Detect embedded MP3/M4A/FLAC/OGG tracks and audio-only M3U8 streams automatically, audition them right inside the Side Panel, and export audio streams directly as MP3.
+            </p>
+            <div class="save-pills">
+              <span class="save-pill" data-i18n="sv3.p1">Audio M3U8 → MP3</span>
+              <span class="save-pill" data-i18n="sv3.p2">In-Panel Audio Preview</span>
+              <span class="save-pill" data-i18n="sv3.p3">Direct Podcast / BGM Save</span>
+            </div>
+          </article>
+
+          <!-- Card 4: Screenshots & Full Webpages -->
+          <article
+            class="save-card"
+            style="--card-glow: rgba(251, 146, 60, 0.22); --card-accent: rgba(251, 146, 60, 0.5); --icon-bg: rgba(249, 115, 22, 0.16); --icon-border: rgba(251, 146, 60, 0.4); --icon-fg: #fdba74; --icon-shadow: rgba(249, 115, 22, 0.25);"
+          >
+            <div class="save-card-top">
+              <div class="save-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+              </div>
+              <span class="save-card-kicker" data-i18n="sv4.kicker">SCREENSHOTS &amp; WEBPAGES</span>
+            </div>
+            <h3 data-i18n="sv4.title">3 Screenshot Modes &amp; Single-File HTML</h3>
+            <p data-i18n="sv4.desc">
+              Capture an interactive cropped region (copy, save, or save as), visible viewport, or stitched full-page scrolling screenshot — plus save entire articles as offline single-file HTML snapshots.
+            </p>
+            <div class="save-pills">
+              <span class="save-pill" data-i18n="sv4.p1">Region Crop + Copy</span>
+              <span class="save-pill" data-i18n="sv4.p2">Full-Page Scroll Stitch</span>
+              <span class="save-pill" data-i18n="sv4.p3">Offline HTML Snapshot</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- INTERACTIVE MULTI-ENTRY DEMO -->
+        <div id="modes" style="margin-top: 28px;">
+          <div class="mode-tabs-wrap">
+            <div class="mode-tabs" role="tablist">
+              <button class="mode-tab active" data-mode="0" type="button" data-i18n="modes.t0">Hover Save Pill</button>
+              <button class="mode-tab" data-mode="1" type="button" data-i18n="modes.t1">Drag &amp; Drop Portal</button>
+              <button class="mode-tab" data-mode="2" type="button" data-i18n="modes.t2">Batch Workbench</button>
+              <button class="mode-tab" data-mode="3" type="button" data-i18n="modes.t3">Upload Reuse Picker</button>
+            </div>
+          </div>
+
+          <div class="showcase-stage">
+            <div class="showcase-copy">
+              <h3 id="modeTitle"></h3>
+              <p id="modeDesc"></p>
+              <ul id="modeBullets" class="showcase-bullets"></ul>
+            </div>
+
+            <div class="showcase-visual">
+              <div class="reel-player" id="reelPlayer">
+                <div class="reel-chrome">
+                  <div class="reel-chrome-left">
+                    <span class="tl tl-r"></span>
+                    <span class="tl tl-y"></span>
+                    <span class="tl tl-g"></span>
+                    <span id="reelUrl" class="reel-url">🔒 bilibili.com/video/BV1aurora</span>
+                  </div>
+                  <span class="reel-rec-pill"><span class="reel-rec-dot"></span><span data-i18n="reel.badge">LIVE DEMO</span></span>
+                </div>
+
+                <div class="reel-viewport" id="reelViewport">
+                  <svg id="reelCursor" class="reel-cursor" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M5 3L19 12.5L12.2 14L9.2 20.5L5 3Z" fill="#ffffff" stroke="#08120e" stroke-width="1.6" stroke-linejoin="round" />
+                  </svg>
+                  <div id="reelClickRing" class="reel-click-ring" aria-hidden="true"></div>
+                  <div id="reelToast" class="reel-toast"></div>
+
+                  <!-- Scene 0: Hover Pill + DASH Transfer -->
+                  <div class="rs-scene active" data-scene="0">
+                    <div class="rs-hover-grid">
+                      <div class="rs-media-card art-aurora">
+                        <div id="rs0Pill" class="rs-pill">
+                          <img src="./logo.svg" alt="" />
+                          <span data-i18n="mock.save">Save</span>
+                          <span class="mock-hover-sep"></span>
+                          <span>📁</span>
+                        </div>
+                        <div id="rs0Menu" class="rs-saveas-pop">
+                          <div class="rs-saveas-row hi" data-i18n="demo.m0_a">● UGreen NAS · /Assets</div>
+                          <div class="rs-saveas-row" data-i18n="demo.m0_b">★ Brand Inspiration</div>
+                          <div class="rs-saveas-row" data-i18n="demo.m0_c">☁ OneDrive · /Savu</div>
+                        </div>
+                        <div id="rs0Transfer" class="rs-transfer-mini">
+                          <div class="rs-transfer-top">
+                            <span id="rs0Stage">Fetching DASH stream...</span>
+                            <span id="rs0Pct">0%</span>
+                          </div>
+                          <div class="rs-transfer-bar"><span id="rs0Fill"></span></div>
+                        </div>
+                        <span class="art-meta-tag">1080P H.264 · DASH</span>
+                        <div class="art-video-bar">
+                          <span class="art-play-tri">▶</span>
+                          <div class="art-timeline"><span></span></div>
+                          <span>03:42</span>
+                        </div>
+                      </div>
+                      <div class="rs-media-card art-sunset">
+                        <span class="art-meta-tag">4K PHOTO</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Scene 1: Drag Drop Portal -->
+                  <div class="rs-scene" data-scene="1">
+                    <div class="rs-drag-cards">
+                      <div class="rs-media-card art-sunset"><span class="art-meta-tag">PNG</span></div>
+                      <div class="rs-media-card art-studio"><span class="art-meta-tag">WEBP</span></div>
+                      <div class="rs-media-card art-cyber"><span class="art-meta-tag">JPG</span></div>
+                    </div>
+                    <div id="rs1Ghost" class="rs-drag-ghost art-sunset"></div>
+                    <div id="rs1Dock" class="rs-dock-bar">
+                      <div id="rs1Drop" class="rs-dock-drop">
+                        <img src="./logo.svg" width="20" height="20" style="border-radius: 5px;" alt="" />
+                        <div>
+                          <strong style="display: block; font-size: 11px;" data-i18n="demo.m1_drop">Drop here to save</strong>
+                          <span style="font-size: 9.5px; color: #4d5e56;" data-i18n="demo.m1_target">Synology NAS · /Assets</span>
+                        </div>
+                      </div>
+                      <div class="d2-pills">
+                        <span class="d2-pill" data-i18n="demo.m1_local">Local</span>
+                        <span class="d2-pill" data-i18n="demo.m1_cloud">Google Drive</span>
+                        <span class="d2-pill" data-i18n="demo.m1_more">📁 More...</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Scene 2: Batch Workbench -->
+                  <div class="rs-scene" data-scene="2">
+                    <div class="rs-batch-shell">
+                      <div class="rs-batch-head">
+                        <span style="display: inline-flex; align-items: center; gap: 6px;">
+                          <img src="./logo.svg" width="16" height="16" style="border-radius: 4px;" alt="" />
+                          <span data-i18n="reel.s2Title">Savu · Collect (8)</span>
+                        </span>
+                        <span style="color: #176249; font-size: 10px;" data-i18n="reel.s2Convert">WebP → PNG</span>
+                      </div>
+                      <div class="rs-batch-grid">
+                        <div id="rs2Item0" class="rs-batch-item art-aurora"><span class="rs-batch-check">✓</span><span class="sp-fmt">DASH</span></div>
+                        <div id="rs2Item1" class="rs-batch-item art-sunset"><span class="rs-batch-check">✓</span><span class="sp-fmt">PNG</span></div>
+                        <div id="rs2Item2" class="rs-batch-item art-cyber"><span class="rs-batch-check">✓</span><span class="sp-fmt">HLS</span></div>
+                        <div id="rs2Item3" class="rs-batch-item art-studio"><span class="rs-batch-check">✓</span><span class="sp-fmt">MP3</span></div>
+                      </div>
+                      <div class="rs-batch-foot">
+                        <span id="rs2Status" style="color: #4d5e56;" data-i18n="demo.m2_status">4 selected · WebP→PNG · Auto ZIP</span>
+                        <span id="rs2Btn" class="sp-btn" data-i18n="demo.m2_btn">Save All</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Scene 3: Cross-Page Upload Reuse & Intercept -->
+                  <div class="rs-scene" data-scene="3">
+                    <div class="rs-chat-wrap">
+                      <div class="rs-chat-box">
+                        <div id="rs3Chip" class="rs-attached-chip">📎 hero_banner_4k.png · 3.4 MB</div>
+                        <div class="rs-chat-bar">
+                          <span data-i18n="reel.s3Prompt">Ask AI to review this banner...</span>
+                          <span id="rs3Attach" class="rs-attach-btn" data-i18n="reel.s3Attach">📎 Upload</span>
+                        </div>
+                      </div>
+                      <div id="rs3Modal" class="rs-picker-modal">
+                        <div class="rs-picker-hd">
+                          <span data-i18n="demo.m3_title">NAS / Cloud · /Design/2026</span>
+                          <span>✕</span>
+                        </div>
+                        <div class="rs-picker-bd">
+                          <div class="rs-picker-local">
+                            <span data-i18n="reel.s3Local">💻 Choose from Local Computer...</span>
+                            <span>→</span>
+                          </div>
+                          <div class="rs-picker-file">
+                            <span>📄 hero_banner_4k.png · 3.4 MB</span>
+                            <span id="rs3UseBtn" class="use-btn" data-i18n="demo.m3_use">Use in Page</span>
+                          </div>
+                          <div class="rs-picker-file">
+                            <span>🎬 product_teaser_1080p.mp4 · 28.1 MB</span>
+                            <span class="use-btn" data-i18n="demo.m3_use">Use in Page</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="reel-controls">
+                  <button id="reelPlayBtn" class="reel-play-btn" type="button" aria-label="Play or pause demo">⏸</button>
+                  <div id="reelTimeline" class="reel-timeline" title="Demo progress">
+                    <div id="reelTimelineFill" class="reel-timeline-fill"></div>
+                  </div>
+                  <span id="reelStepCaption" class="reel-step-caption">Hover image or video...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- POPULAR RESOURCE SITES SHOWCASE -->
+        <div id="sites" style="margin-top: 64px;">
+          <div class="sites-head">
+            <div class="sec-eyebrow" data-i18n="sites.eyebrow">POPULAR RESOURCE SITES</div>
+            <h3 class="sec-title" style="font-size: clamp(24px, 3.2vw, 34px);" data-i18n="sites.title">
+              Built for your favorite inspiration, video &amp; social sites
+            </h3>
+            <p class="sec-sub" data-i18n="sites.sub">
+              Hover, drag, or batch collect originals across everyday design galleries, social feeds, and video platforms.
+            </p>
+          </div>
+
+          <div id="sitesGrid" class="sites-grid"></div>
+
+          <div class="sites-foot-note">
+            <span data-i18n-html="sites.more">✨ Also works across <strong>any webpage with images, HTML5/M3U8 video &amp; audio streams, screenshots, or HTML snapshots</strong>.</span>
+            <a href="./docs/guide/capture" data-doc-path="guide/capture" style="color: var(--mint); font-weight: 600;" data-i18n="sites.docLink">Explore capture modes →</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           PILLAR 2: CROSS-WEB UPLOAD REUSE
+           ========================================================= -->
+      <section id="reuse" class="reveal">
+        <div class="sec-eyebrow" data-i18n="reuse.eyebrow">USE · REUSE ANYWHERE</div>
+        <h2 class="sec-title" data-i18n="reuse.title">Upload files straight from your NAS &amp; Cloud Drives</h2>
+        <p class="sec-sub" data-i18n="reuse.sub">
+          No more downloading files to Desktop just to upload them somewhere else. Pick directly from NAS, OneDrive, Dropbox, or Google Drive inside any web form.
+        </p>
+
+        <div class="reuse-stage">
+          <div class="reuse-copy">
+            <h3 data-i18n="reuse.cardTitle">Use archived assets in ChatGPT, Figma, CMS &amp; social posts — without touching local disk</h3>
+            <p data-i18n="reuse.cardDesc">
+              Regular clicks always keep your OS file dialog untouched. Hover an upload box to reveal "Pick from Savu", or enable per-domain Upload Interception for modern dynamic web apps.
+            </p>
+            <div class="reuse-points">
+              <div class="reuse-point">
+                <span class="reuse-point-ico">⚡</span>
+                <div>
+                  <strong data-i18n="reuse.p1t">Zero Local Clutter</strong>
+                  <span data-i18n="reuse.p1d">Browse remote NAS &amp; Cloud folders in-page and inject real File objects directly into any upload input or dropzone.</span>
+                </div>
+              </div>
+              <div class="reuse-point">
+                <span class="reuse-point-ico">🛡️</span>
+                <div>
+                  <strong data-i18n="reuse.p2t">Non-Intrusive by Default</strong>
+                  <span data-i18n="reuse.p2d">Never hijacks normal clicks. Opt-in Upload Interception always keeps a 1-click "Choose from Local Computer" button at the top.</span>
+                </div>
+              </div>
+              <div class="reuse-point">
+                <span class="reuse-point-ico">🔗</span>
+                <div>
+                  <strong data-i18n="reuse.p3t">1-Click Jump to Storage Home</strong>
+                  <span data-i18n="reuse.p3d">Jump straight to your NAS web portal, OneDrive, Dropbox, Google Drive, or local Downloads folder right from Savu.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="reuse-visual-card">
+            <div class="reuse-browser-bar">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="tl tl-r"></span>
+                <span class="tl tl-y"></span>
+                <span class="tl tl-g"></span>
+                <span style="font-family: ui-monospace, monospace; margin-left: 4px;" data-i18n="reuse.mockSites">🔒 chatgpt.com · notion.so · figma.com</span>
+              </div>
+              <span style="color: #6ee7b7; font-weight: 700;" data-i18n="reuse.mockTag">Direct Inject</span>
+            </div>
+            <div class="reuse-browser-body">
+              <div class="reuse-composer">
+                <div class="reuse-attached-row">
+                  <span class="reuse-file-chip">✓ hero_banner_4k.png · 3.4 MB</span>
+                  <span class="reuse-file-chip">✓ demo_clip_1080p.mp4 · 18.2 MB</span>
+                </div>
+                <div class="reuse-composer-foot">
+                  <span data-i18n="reuse.mockPrompt">Files injected directly from Savu...</span>
+                  <span class="reuse-upload-trigger" data-i18n="demo.m3_chip">Pick from Savu</span>
+                </div>
+              </div>
+
+              <div class="reuse-picker-mock">
+                <div class="reuse-picker-head">
+                  <span style="display: inline-flex; align-items: center; gap: 6px;">
+                    <img src="./logo.svg" width="16" height="16" style="border-radius: 4px;" alt="" />
+                    <span data-i18n="reuse.pickerHead">Savu Remote File Picker</span>
+                  </span>
+                  <span style="color: #176249; font-size: 11px;">/Design/2026</span>
+                </div>
+                <div class="reuse-picker-sources">
+                  <span class="reuse-src-pill active" data-i18n="reuse.src1">Synology NAS</span>
+                  <span class="reuse-src-pill" data-i18n="reuse.src2">Google Drive</span>
+                  <span class="reuse-src-pill" data-i18n="reuse.src3">OneDrive</span>
+                  <span class="reuse-src-pill" data-i18n="reuse.src4">Dropbox</span>
+                </div>
+                <div class="reuse-picker-list">
+                  <div class="reuse-picker-row">
+                    <div>
+                      <strong>🖼️ hero_banner_4k.png</strong>
+                      <small data-i18n="reuse.file1Sub">3.4 MB · Synology NAS /Assets</small>
+                    </div>
+                    <span class="reuse-inject-btn" data-i18n="demo.m3_use">Use in Page</span>
+                  </div>
+                  <div class="reuse-picker-row">
+                    <div>
+                      <strong>🎬 demo_clip_1080p.mp4</strong>
+                      <small data-i18n="reuse.file2Sub">18.2 MB · Google Drive /Savu</small>
+                    </div>
+                    <span class="reuse-inject-btn" data-i18n="demo.m3_use">Use in Page</span>
+                  </div>
+                  <div class="reuse-picker-row">
+                    <div>
+                      <strong>📄 product_brief.html</strong>
+                      <small data-i18n="reuse.file3Sub">412 KB · OneDrive /Savu</small>
+                    </div>
+                    <span class="reuse-inject-btn" data-i18n="demo.m3_use">Use in Page</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           PILLAR 3: BIG GLOWING NAS & CLOUD LOGO ECOSYSTEM WALL
+           ========================================================= -->
+      <section id="storage" class="reveal">
+        <div class="sec-eyebrow" data-i18n="eco.eyebrow">03 · NAS &amp; CLOUD ECOSYSTEM</div>
+        <h2 class="sec-title" data-i18n="eco.title">Connect your Private NAS &amp; Cloud Drives — directly from your browser</h2>
+        <p class="sec-sub" data-i18n="eco.sub">
+          Zero relay servers, zero desktop agents. Connect multiple NAS devices and cloud accounts simultaneously and switch targets in one click.
+        </p>
+
+        <!-- Group A: Private NAS (WebDAV) -->
+        <div class="eco-group">
+          <div class="eco-group-head">
+            <span class="eco-group-title" data-i18n="eco.nasTitle">🗄️ Private NAS Direct Connect</span>
+            <span class="eco-group-tag" data-i18n="eco.nasTag">HTTP / HTTPS WebDAV · Visual Folder Browser</span>
+          </div>
+
+          <div id="nasBrandWall" class="brand-wall-nas">
+            <!-- UGreen UGOS Pro -->
+            <a
+              class="brand-logo-card"
+              data-nas-brand="ugreen"
+              href="./docs/nas/ugreen"
+              data-doc-path="nas/ugreen"
+              style="--brand-glow: rgba(0, 179, 119, 0.28); --brand-border: rgba(0, 200, 136, 0.55); --emblem-bg: linear-gradient(135deg, #00b377, #007d52); --emblem-shadow: rgba(0, 179, 119, 0.42);"
+            >
+              <div class="brand-card-top">
+                <div class="brand-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 36 36" fill="none">
+                    <path d="M9 10v10.5c0 4.8 3.6 8 9 8s9-3.2 9-8V10h-4.5v10.2c0 2.5-1.8 4.2-4.5 4.2s-4.5-1.7-4.5-4.2V10H9Z" fill="currentColor" />
+                    <circle cx="27" cy="9" r="2.6" fill="#a7f3d0" />
+                  </svg>
+                </div>
+                <span class="brand-status" data-i18n="eco.live">Live</span>
+              </div>
+              <h4 data-i18n="dest.ugreen">UGreen UGOS Pro</h4>
+              <p data-i18n="eco.ugreenDesc">Connect to UGOS Pro over WebDAV on your local network.</p>
+              <div class="brand-card-foot">
+                <span class="brand-proto">WebDAV</span>
+                <span data-i18n="eco.guide">Guide →</span>
+              </div>
+            </a>
+
+            <!-- Synology DSM -->
+            <a
+              class="brand-logo-card"
+              data-nas-brand="synology"
+              href="./docs/nas/synology"
+              data-doc-path="nas/synology"
+              style="--brand-glow: rgba(37, 99, 235, 0.3); --brand-border: rgba(96, 165, 250, 0.55); --emblem-bg: linear-gradient(135deg, #3b82f6, #1d4ed8); --emblem-shadow: rgba(37, 99, 235, 0.45);"
+            >
+              <div class="brand-card-top">
+                <div class="brand-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 36 36" fill="none">
+                    <rect x="7" y="8" width="22" height="6" rx="2.5" fill="currentColor" />
+                    <rect x="7" y="16" width="22" height="6" rx="2.5" fill="currentColor" opacity="0.88" />
+                    <rect x="7" y="24" width="22" height="4.5" rx="2" fill="currentColor" opacity="0.72" />
+                    <circle cx="24.5" cy="11" r="1.4" fill="#1d4ed8" />
+                    <circle cx="24.5" cy="19" r="1.4" fill="#1d4ed8" />
+                  </svg>
+                </div>
+                <span class="brand-status" data-i18n="eco.live">Live</span>
+              </div>
+              <h4 data-i18n="dest.synology">Synology DSM</h4>
+              <p data-i18n="eco.synologyDesc">DSM WebDAV Server package on HTTP 5005 / HTTPS 5006.</p>
+              <div class="brand-card-foot">
+                <span class="brand-proto">WebDAV</span>
+                <span data-i18n="eco.guide">Guide →</span>
+              </div>
+            </a>
+
+            <!-- fnOS -->
+            <a
+              class="brand-logo-card"
+              data-nas-brand="fnos"
+              href="./docs/nas/fnos"
+              data-doc-path="nas/fnos"
+              style="--brand-glow: rgba(255, 90, 54, 0.28); --brand-border: rgba(255, 115, 82, 0.55); --emblem-bg: linear-gradient(135deg, #ff6b47, #d93b18); --emblem-shadow: rgba(255, 90, 54, 0.42);"
+            >
+              <div class="brand-card-top">
+                <div class="brand-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 36 36" fill="none">
+                    <path d="M8 26V12.5C8 9.5 10.3 8 13.5 8h4v4h-3c-1.1 0-1.6.5-1.6 1.6V16h4.2v3.8h-4.2V26H8Z" fill="currentColor" />
+                    <path d="M19.5 26V14.8h4.2v1.8c.9-1.3 2.2-2.1 4-2.1 2.9 0 4.8 1.9 4.8 5V26h-4.4v-5.7c0-1.5-.8-2.4-2.1-2.4s-2.2.9-2.2 2.4V26h-4.3Z" fill="currentColor" />
+                  </svg>
+                </div>
+                <span class="brand-status" data-i18n="eco.live">Live</span>
+              </div>
+              <h4 data-i18n="dest.fnos">fnOS</h4>
+              <p data-i18n="eco.fnosDesc">Connect on your local network or use a WebDAV URL provided by FN Connect.</p>
+              <div class="brand-card-foot">
+                <span class="brand-proto">WebDAV</span>
+                <span data-i18n="eco.guide">Guide →</span>
+              </div>
+            </a>
+
+            <!-- ZSpace -->
+            <a
+              class="brand-logo-card"
+              data-nas-brand="zspace"
+              href="./docs/nas/zspace"
+              data-doc-path="nas/zspace"
+              style="--brand-glow: rgba(14, 165, 233, 0.3); --brand-border: rgba(56, 189, 248, 0.55); --emblem-bg: linear-gradient(135deg, #0ea5e9, #0369a1); --emblem-shadow: rgba(14, 165, 233, 0.42);"
+            >
+              <div class="brand-card-top">
+                <div class="brand-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 36 36" fill="none">
+                    <path d="M9 11h18v3.6L15.2 22.8H27V26H9v-3.6l11.8-8.2H9V11Z" fill="currentColor" />
+                  </svg>
+                </div>
+                <span class="brand-status" data-i18n="eco.live">Live</span>
+              </div>
+              <h4 data-i18n="dest.zspace">ZSpace</h4>
+              <p data-i18n="eco.zspaceDesc">Built-in ZSpace WebDAV port preset &amp; instant folder browser.</p>
+              <div class="brand-card-foot">
+                <span class="brand-proto">WebDAV</span>
+                <span data-i18n="eco.guide">Guide →</span>
+              </div>
+            </a>
+
+            <!-- Nextcloud / Standard WebDAV -->
+            <a
+              class="brand-logo-card"
+              data-nas-brand="webdav"
+              href="./docs/nas/webdav"
+              data-doc-path="nas/webdav"
+              style="--brand-glow: rgba(0, 130, 201, 0.3); --brand-border: rgba(56, 189, 248, 0.55); --emblem-bg: linear-gradient(135deg, #0082c9, #005b8f); --emblem-shadow: rgba(0, 130, 201, 0.42);"
+            >
+              <div class="brand-card-top">
+                <div class="brand-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.7">
+                    <circle cx="18" cy="18" r="5.2" />
+                    <circle cx="8.6" cy="18" r="3.4" />
+                    <circle cx="27.4" cy="18" r="3.4" />
+                  </svg>
+                </div>
+                <span class="brand-status" data-i18n="eco.live">Live</span>
+              </div>
+              <h4 data-i18n="dest.webdav">Nextcloud / WebDAV</h4>
+              <p data-i18n="eco.webdavDesc">Connect Nextcloud, OpenList / AList, or another standard WebDAV endpoint.</p>
+              <div class="brand-card-foot">
+                <span class="brand-proto">WebDAV</span>
+                <span data-i18n="eco.guide">Guide →</span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Group B: Cloud Drives & Local (Official Zero-Backend OAuth) -->
+        <div class="eco-group">
+          <div class="eco-group-head">
+            <span class="eco-group-title" data-i18n="eco.cloudTitle">☁️ Cloud Drives &amp; Local Storage</span>
+            <span class="eco-group-tag" data-i18n="eco.cloudTag">Official OAuth 2.0 · Zero Backend · Chunked Upload</span>
+          </div>
+
+          <div id="cloudBrandWall" class="brand-wall-cloud">
+            <!-- Google Drive -->
+            <a
+              class="brand-logo-card"
+              data-cloud-brand="googledrive"
+              href="./docs/cloud/google-drive"
+              data-doc-path="cloud/google-drive"
+              style="--brand-glow: rgba(66, 133, 244, 0.3); --brand-border: rgba(96, 165, 250, 0.6); --emblem-bg: #ffffff; --emblem-shadow: rgba(66, 133, 244, 0.35);"
+            >
+              <div class="brand-card-top">
+                <div class="brand-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 36 36" fill="none">
+                    <path d="M14.2 7.5h7.6l9.4 16.2h-7.6L14.2 7.5Z" fill="#FBBC05" />
+                    <path d="M4.8 23.7 14.2 7.5l3.8 6.6-9.4 16.2-3.8-6.6Z" fill="#0F9D58" />
+                    <path d="M8.6 30.3h18.8l3.8-6.6H12.4l-3.8 6.6Z" fill="#4285F4" />
+                  </svg>
+                </div>
+                <span class="brand-status" data-i18n="eco.live">Live</span>
+              </div>
+              <h4>Google Drive</h4>
+              <p data-i18n="eco.gdDesc">Least-privilege drive.file scope — Savu only accesses folders it creates, keeping other Drive files private.</p>
+              <div class="brand-card-foot">
+                <span class="brand-proto">drive.file</span>
+                <span data-i18n="eco.guide">Guide →</span>
+              </div>
+            </a>
+
+            <!-- OneDrive -->
+            <a
+              class="brand-logo-card"
+              data-cloud-brand="onedrive"
+              href="./docs/cloud/onedrive"
+              data-doc-path="cloud/onedrive"
+              style="--brand-glow: rgba(0, 120, 212, 0.32); --brand-border: rgba(59, 160, 245, 0.6); --emblem-bg: linear-gradient(135deg, #0078d4, #004e8c); --emblem-shadow: rgba(0, 120, 212, 0.46);"
+            >
+              <div class="brand-card-top">
+                <div class="brand-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 36 36" fill="none">
+                    <path d="M14.8 14.2a7 7 0 0 1 13.1 2.2 4.8 4.8 0 0 1-.8 9.5H10.6a5.4 5.4 0 0 1-1.3-10.6 6.8 6.8 0 0 1 5.5-1.1Z" fill="#ffffff" />
+                    <path d="M15.6 18.8a4.8 4.8 0 0 1 8.5 1.8h2.6a3.4 3.4 0 0 1 0 6.8H11a4.2 4.2 0 0 1-.6-8.3 4.8 4.8 0 0 1 5.2-.3Z" fill="#7dd3fc" opacity="0.55" />
+                  </svg>
+                </div>
+                <span class="brand-status" data-i18n="eco.live">Live</span>
+              </div>
+              <h4>OneDrive</h4>
+              <p data-i18n="eco.odDesc">Microsoft Graph OAuth PKCE, silent auto-refresh &amp; resumable chunked uploads.</p>
+              <div class="brand-card-foot">
+                <span class="brand-proto">OAuth + PKCE</span>
+                <span data-i18n="eco.guide">Guide →</span>
+              </div>
+            </a>
+
+            <!-- Dropbox -->
+            <a
+              class="brand-logo-card"
+              data-cloud-brand="dropbox"
+              href="./docs/cloud/dropbox"
+              data-doc-path="cloud/dropbox"
+              style="--brand-glow: rgba(0, 97, 255, 0.32); --brand-border: rgba(77, 148, 255, 0.6); --emblem-bg: linear-gradient(135deg, #0061ff, #0041b3); --emblem-shadow: rgba(0, 97, 255, 0.48);"
+            >
+              <div class="brand-card-top">
+                <div class="brand-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 36 36" fill="currentColor">
+                    <path d="M12.6 8 6 12.3l6.6 4.3L18 12.3 12.6 8Zm10.8 0L18 12.3l5.4 4.3L30 12.3 23.4 8ZM6 20.9l6.6 4.3L18 20.9l-5.4-4.3L6 20.9Zm17.4-4.3L18 20.9l5.4 4.3 6.6-4.3-6.6-4.3ZM18 22.3l-5.4 4.3-2-1.3v1.5L18 31l7.4-4.2v-1.5l-2 1.3-5.4-4.3Z" />
+                  </svg>
+                </div>
+                <span class="brand-status" data-i18n="eco.live">Live</span>
+              </div>
+              <h4>Dropbox</h4>
+              <p data-i18n="eco.dbxDesc">Official Dropbox OAuth PKCE with offline refresh &amp; 8 MB streaming upload sessions.</p>
+              <div class="brand-card-foot">
+                <span class="brand-proto">OAuth + PKCE</span>
+                <span data-i18n="eco.guide">Guide →</span>
+              </div>
+            </a>
+
+            <!-- Baidu Netdisk -->
+            <a
+              class="brand-logo-card"
+              data-cloud-brand="baidu"
+              href="./docs/cloud/baidu"
+              data-doc-path="cloud/baidu"
+              style="--brand-glow: rgba(6, 167, 255, 0.32); --brand-border: rgba(56, 189, 248, 0.62); --emblem-bg: linear-gradient(135deg, #06a7ff, #0284c7); --emblem-shadow: rgba(6, 167, 255, 0.46);"
+            >
+              <div class="brand-card-top">
+                <div class="brand-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 36 36" fill="none">
+                    <path d="M13.2 14.4a6.4 6.4 0 0 1 12.1 1.9 4.7 4.7 0 0 1-.4 9.4H11.2a5.2 5.2 0 0 1-1.3-10.2 6.2 6.2 0 0 1 3.3-1.1Z" fill="#ffffff" />
+                    <circle cx="15" cy="21" r="1.9" fill="#0284c7" />
+                    <circle cx="21" cy="21" r="1.9" fill="#0284c7" />
+                  </svg>
+                </div>
+                <span class="brand-status" data-i18n="eco.live">Live</span>
+              </div>
+              <h4 data-i18n="eco.bdTitle">Baidu Netdisk</h4>
+              <p data-i18n="eco.bdDesc">Zero-relay Baidu OAuth 2.0 with 4 MB chunked uploads, isolated in your /apps/Savu sandbox folder.</p>
+              <div class="brand-card-foot">
+                <span class="brand-proto">OAuth 2.0</span>
+                <span data-i18n="eco.guide">Guide →</span>
+              </div>
+            </a>
+
+            <!-- Local Computer -->
+            <a
+              class="brand-logo-card"
+              data-cloud-brand="local"
+              href="./docs/"
+              data-doc-path=""
+              style="--brand-glow: rgba(16, 185, 129, 0.28); --brand-border: rgba(52, 211, 153, 0.55); --emblem-bg: linear-gradient(135deg, #10b981, #047857); --emblem-shadow: rgba(16, 185, 129, 0.4);"
+            >
+              <div class="brand-card-top">
+                <div class="brand-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="6" y="8" width="24" height="16" rx="3" />
+                    <path d="M13 28h10M18 24v4" />
+                  </svg>
+                </div>
+                <span class="brand-status" data-i18n="eco.readyNow">Built-in</span>
+              </div>
+              <h4 data-i18n="eco.localTitle">Local Computer</h4>
+              <p data-i18n="eco.localDesc">Zero setup out of the box. Auto subfolders by domain/month, smart batch ZIP &amp; System Save As.</p>
+              <div class="brand-card-foot">
+                <span class="brand-proto">macOS / Win</span>
+                <span data-i18n="eco.guide">Guide →</span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Subtle Upcoming Cloud Drives Strip -->
+        <div id="roadmapStrip" class="roadmap-strip">
+          <div id="roadmapLeft" class="roadmap-left">
+            <span class="roadmap-title" data-i18n="eco.roadmapTitle">More Cloud Drives on the Roadmap:</span>
+            <span class="roadmap-chip" data-i18n-html="chip.115">115 Drive <em>Coming Soon</em></span>
+          </div>
+          <a class="roadmap-bridge" href="./docs/nas/openlist" data-doc-path="nas/openlist" data-i18n="eco.bridgeHint">
+            Need them today? Bridge via OpenList / AList WebDAV →
+          </a>
+        </div>
+
+        <!-- 3-STEP QUICK SETUP TABS -->
+        <div id="setup">
+          <div class="setup-tabs" role="tablist">
+            <button class="setup-tab active" data-setup="nas" type="button" data-i18n="setup.tabNas">🗄️ Private NAS (WebDAV)</button>
+            <button class="setup-tab" data-setup="cloud" type="button" data-i18n="setup.tabCloud">☁️ Cloud Drives (OneDrive / Dropbox / Google Drive / Baidu)</button>
+            <button class="setup-tab" data-setup="local" type="button" data-i18n="setup.tabLocal">💻 Local Computer</button>
+          </div>
+
+          <div class="setup-card">
+            <div class="setup-head">
+              <div>
+                <h3 id="setupTitle">Private NAS via HTTP / HTTPS WebDAV</h3>
+                <p id="setupDesc">Connect UGreen UGOS Pro, fnOS, Synology DSM, ZSpace, or Nextcloud directly without OS SMB mounting.</p>
+              </div>
+              <a id="setupMainDocLink" class="setup-doc-pill" href="./docs/nas/">Full NAS Docs →</a>
+            </div>
+            <div id="setupSteps" class="setup-steps"></div>
+            <div id="setupLinks" class="setup-links"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CORE CAPABILITIES OVERVIEW (CLICK TO ZOOM) -->
+      <section id="gallery" class="reveal">
+        <div class="sec-eyebrow" data-i18n="gal.eyebrow">CORE CAPABILITIES</div>
+        <h2 class="sec-title" data-i18n="gal.title">From web capture to multi-storage control — built for real workflows</h2>
+        <p class="sec-sub" data-i18n="gal.sub">
+          Explore batch media collection, unified NAS &amp; Cloud management, visual WebDAV setup, and fine-grained automation rules.
+        </p>
+
+        <div id="shotGrid" class="shot-grid"></div>
+      </section>
+
+      <!-- LIVE ANIMATED SVG ARCHITECTURE FLOW -->
+      <section id="architecture" class="reveal">
+        <div class="sec-eyebrow" data-i18n="arch.eyebrow">LOCAL-FIRST ARCHITECTURE</div>
+        <h2 class="sec-title" data-i18n="arch.title">Zero relay servers. Direct browser-to-storage pipeline.</h2>
+        <p class="sec-sub" data-i18n="arch.sub">
+          Media sniffing, lossless DASH/HLS MP4 remuxing, OPFS disk streaming, and image conversion all run inside your browser — credentials never leave Chrome.
+        </p>
+
+        <div class="arch-card">
+          <svg class="arch-svg" viewBox="0 0 980 300" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="flowGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#34d399" stop-opacity="0" />
+                <stop offset="50%" stop-color="#6ee7b7" />
+                <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="coreGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#176249" />
+                <stop offset="100%" stop-color="#0d382a" />
+              </linearGradient>
+            </defs>
+
+            <!-- Connectors Left -> Center -->
+            <path class="flow-line" d="M235 66 C305 66, 315 150, 385 150" />
+            <path class="flow-line" d="M235 150 L385 150" />
+            <path class="flow-line" d="M235 234 C305 234, 315 150, 385 150" />
+            <path class="flow-pulse" d="M235 66 C305 66, 315 150, 385 150" />
+            <path class="flow-pulse" style="animation-delay: -0.9s" d="M235 150 L385 150" />
+            <path class="flow-pulse" style="animation-delay: -1.7s" d="M235 234 C305 234, 315 150, 385 150" />
+
+            <!-- Connectors Center -> Right -->
+            <path class="flow-line" d="M595 150 C665 150, 675 66, 745 66" />
+            <path class="flow-line" d="M595 150 L745 150" />
+            <path class="flow-line" d="M595 150 C665 150, 675 234, 745 234" />
+            <path class="flow-pulse" style="animation-delay: -0.4s" d="M595 150 C665 150, 675 66, 745 66" />
+            <path class="flow-pulse" style="animation-delay: -1.3s" d="M595 150 L745 150" />
+            <path class="flow-pulse" style="animation-delay: -2.1s" d="M595 150 C665 150, 675 234, 745 234" />
+
+            <!-- Left Source Nodes -->
+            <g transform="translate(24, 38)">
+              <rect width="210" height="56" rx="14" fill="#101b16" stroke="rgba(148,210,182,0.22)" />
+              <text x="20" y="26" fill="#f1f7f4" font-size="13.5" font-weight="700" data-i18n="svg.s1t">Images &amp; Galleries</text>
+              <text x="20" y="44" fill="#8ea69b" font-size="11">WebP · AVIF · PNG · GIF</text>
+            </g>
+            <g transform="translate(24, 122)">
+              <rect width="210" height="56" rx="14" fill="#101b16" stroke="rgba(148,210,182,0.22)" />
+              <text x="20" y="26" fill="#f1f7f4" font-size="13.5" font-weight="700" data-i18n="svg.s2t">Video &amp; Audio Streams</text>
+              <text x="20" y="44" fill="#8ea69b" font-size="11" data-i18n="svg.s2d">DASH · HLS/M3U8 · Subtitles</text>
+            </g>
+            <g transform="translate(24, 206)">
+              <rect width="210" height="56" rx="14" fill="#101b16" stroke="rgba(148,210,182,0.22)" />
+              <text x="20" y="26" fill="#f1f7f4" font-size="13.5" font-weight="700" data-i18n="svg.s3t">Screenshots &amp; Webpages</text>
+              <text x="20" y="44" fill="#8ea69b" font-size="11" data-i18n="svg.s3d">Region/Full Shot · HTML · Reuse</text>
+            </g>
+
+            <!-- Center Savu Engine Node -->
+            <g transform="translate(385, 76)">
+              <rect width="210" height="148" rx="22" fill="url(#coreGrad)" stroke="#34d399" stroke-width="1.6" />
+              <text x="105" y="44" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700" letter-spacing="1.2">IN-BROWSER MV3</text>
+              <text x="105" y="74" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800" data-i18n="svg.core">Savu Engine</text>
+              <text x="105" y="102" text-anchor="middle" fill="#cde8db" font-size="11.5">mediabunny · OPFS · Canvas</text>
+              <rect x="38" y="114" width="134" height="22" rx="11" fill="rgba(5,9,7,0.45)" />
+              <text x="105" y="129" text-anchor="middle" fill="#a7f3d0" font-size="10.5" font-weight="700" data-i18n="svg.zero">0 B Cloud Relay</text>
+            </g>
+
+            <!-- Right Destination Nodes -->
+            <g transform="translate(745, 38)">
+              <rect width="210" height="56" rx="14" fill="#101b16" stroke="rgba(52,211,153,0.34)" />
+              <text x="20" y="26" fill="#f1f7f4" font-size="13.5" font-weight="700" data-i18n="svg.d1t">Local Computer</text>
+              <text x="20" y="44" fill="#8ea69b" font-size="11" data-i18n="svg.d1d">Auto Subdir · Batch ZIP</text>
+            </g>
+            <g transform="translate(745, 122)">
+              <rect width="210" height="56" rx="14" fill="#101b16" stroke="rgba(52,211,153,0.34)" />
+              <text x="20" y="26" fill="#f1f7f4" font-size="13.5" font-weight="700" data-i18n="svg.d2t">Private NAS (WebDAV)</text>
+              <text x="20" y="44" fill="#8ea69b" font-size="11" data-i18n="svg.d2d">Synology · UGreen · Nextcloud</text>
+            </g>
+            <g transform="translate(745, 206)">
+              <rect width="210" height="56" rx="14" fill="#101b16" stroke="rgba(52,211,153,0.34)" />
+              <text x="20" y="26" fill="#f1f7f4" font-size="13.5" font-weight="700" data-i18n="svg.d3t">Cloud Drives (OAuth)</text>
+              <text x="20" y="44" fill="#8ea69b" font-size="11" data-i18n="svg.d3d">OneDrive · Dropbox · Google Drive</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- MULTI-BROWSER DOWNLOAD HUB -->
+      <section id="download" class="reveal">
+        <div class="closing-cta">
+          <div class="watermark" aria-hidden="true">Savu</div>
+          <div class="closing-inner">
+            <h2 data-i18n="close.title">Choose your browser &amp; start archiving</h2>
+            <p data-i18n="close.desc">
+              100% local and private with zero cloud relay. Grab the prebuilt ZIP for Chrome &amp; Edge now — official browser stores are on the way.
+            </p>
+
+            <div class="dl-grid">
+              <!-- Chrome Web Store -->
+              <a
+                class="dl-card live"
+                href="https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <div class="dl-card-top">
+                  <span class="dl-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                      <circle cx="12" cy="12" r="9.5" />
+                      <circle cx="12" cy="12" r="3.6" />
+                      <path d="M12 8.4h8.4M8.9 13.8 4.7 6.5M15.1 13.8l-4.2 7.3" />
+                    </svg>
+                  </span>
+                  <span class="dl-badge ready" data-i18n="dl.ready">Available</span>
+                </div>
+                <strong data-i18n="dl.chromeTitle">Chrome Web Store</strong>
+                <small data-i18n="dl.chromeDesc">1-click install with automatic updates for Chrome, Brave &amp; Arc.</small>
+                <span class="dl-card-action" data-i18n="dl.chromeBtn">Add to Chrome →</span>
+              </a>
+
+              <!-- Microsoft Edge Add-ons -->
+              <a
+                class="dl-card live"
+                href="https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <div class="dl-card-top">
+                  <span class="dl-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 12.2A9 9 0 1 0 13.5 21c3.3-.4 5.9-2.2 6.8-4.5-2.1 1-4.7 1.1-6.9-.1-1.9-1-2.8-2.9-2.2-4.6.5-1.5 2.1-2.3 3.7-2 1.8.3 2.7 1.9 2.2 3.5h3.9Z" />
+                    </svg>
+                  </span>
+                  <span class="dl-badge ready" data-i18n="dl.ready">Available</span>
+                </div>
+                <strong data-i18n="dl.edgeTitle">Microsoft Edge Add-ons</strong>
+                <small data-i18n="dl.edgeDesc">1-click install with automatic updates directly from Edge Add-ons.</small>
+                <span class="dl-card-action" data-i18n="dl.edgeBtn">Add to Edge →</span>
+              </a>
+
+              <!-- Direct ZIP Download (Served via savu.top CDN) -->
+              <a
+                class="dl-card live"
+                href="./downloads/savu-latest.zip"
+                download="savu-latest.zip"
+              >
+                <div class="dl-card-top">
+                  <span class="dl-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                  </span>
+                  <span class="dl-badge ready" data-i18n="dl.directBadge">Direct CDN</span>
+                </div>
+                <strong data-i18n="dl.zipTitle">Direct Package (ZIP)</strong>
+                <small data-i18n="dl.zipDesc">Fast direct download from savu.top for Chrome, Edge, Brave &amp; Arc — no GitHub needed.</small>
+                <span class="dl-card-action" data-i18n="dl.zipBtn">Download ZIP (~740 KB) →</span>
+              </a>
+
+              <!-- Firefox Add-ons (Reserved) -->
+              <div class="dl-card soon" aria-disabled="true">
+                <div class="dl-card-top">
+                  <span class="dl-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="9.5" />
+                      <path d="M16.5 8.5c-1.5-1.4-4-1.5-5.6-.1-1.7 1.5-1.7 4.2 0 5.7 1.5 1.3 3.9 1.2 5.4-.2" />
+                      <path d="M7.5 6.8c-.4 2.2.3 4.5 2 6.2" />
+                    </svg>
+                  </span>
+                  <span class="dl-badge pending" data-i18n="dl.planned">Planned</span>
+                </div>
+                <strong data-i18n="dl.firefoxTitle">Firefox Add-ons</strong>
+                <small data-i18n="dl.firefoxDesc">Firefox port &amp; AMO store release on the roadmap.</small>
+                <span class="dl-card-action" data-i18n="dl.firefoxPending">Stay tuned</span>
+              </div>
+            </div>
+
+            <div class="cta-row" style="margin-bottom: 0;">
+              <a class="btn btn-glass" href="./docs/" data-doc-path="" data-i18n="close.docs">
+                📖 Read Install &amp; NAS Setup Docs
+              </a>
+              <a
+                class="btn btn-glass"
+                href="https://github.com/savulabs/savu/releases"
+                target="_blank"
+                rel="noreferrer"
+                data-i18n="dl.releasesLink"
+              >
+                GitHub Releases ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Privacy & Google API Services Compliance Disclosure (Static HTML for crawler & user transparency) -->
+      <section class="section compliance-section" id="privacy-compliance">
+        <div class="wrap">
+          <div class="compliance-card">
+            <div class="compliance-head">
+              <span class="compliance-badge" data-i18n="comp.badge">🔒 Privacy &amp; Google API Compliance</span>
+              <h2 data-i18n="comp.title">Transparent Data Usage &amp; Limited Use Disclosure</h2>
+            </div>
+            <div class="compliance-grid">
+              <div class="compliance-item">
+                <h3 data-i18n="comp.purposeTitle">Application Purpose</h3>
+                <p data-i18n="comp.purposeDesc">
+                  Savu is a 100% local-first browser productivity extension that lets users save web assets they explicitly select directly to their own storage (Local Computer, Private NAS via WebDAV, Google Drive, OneDrive, Dropbox, or Baidu Netdisk) and reuse those saved files in webpage upload boxes. Savu does not include any AI image/content generation features, does not host or distribute user media, and operates zero backend servers.
+                </p>
+              </div>
+              <div class="compliance-item">
+                <h3 data-i18n="comp.googleTitle">Google Drive API (drive.file) &amp; Limited Use</h3>
+                <p data-i18n="comp.googleDesc">
+                  When connected to Google Drive, Savu requests only the least-privilege scope <code>https://www.googleapis.com/auth/drive.file</code> so it can only access files and folders created or opened by Savu. Savu's use and transfer to any other app of information received from Google APIs adheres strictly to the Google API Services User Data Policy, including the Limited Use requirements. Google user data is never sold, shared with third parties, or used to train AI/ML models, and access can be revoked anytime in Google Account Permissions.
+                </p>
+              </div>
+            </div>
+            <div class="compliance-links">
+              <a href="./docs/en/privacy" data-doc-path="privacy" data-i18n="comp.readPrivacy">Read Full Privacy Policy →</a>
+              <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer" data-i18n="comp.googlePolicy">Google API Services User Data Policy ↗</a>
+              <a href="https://myaccount.google.com/permissions" target="_blank" rel="noreferrer" data-i18n="comp.revokeLink">Manage / Revoke Google Access ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Screenshot Zoom Lightbox -->
+    <div id="shotLightbox" class="shot-lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="shot-lb-panel">
+        <div class="shot-lb-head">
+          <strong id="shotLbTitle"></strong>
+          <button id="shotLbClose" class="shot-lb-close" type="button" aria-label="Close">✕</button>
+        </div>
+        <div id="shotLbStage" class="shot-lb-stage"></div>
+        <div id="shotLbFoot" class="shot-lb-foot"></div>
+      </div>
+    </div>
+
+    <footer class="wrap">
+      <div class="foot-brand">
+        <div class="brand" style="font-size: 15px;">
+          <img src="./logo.svg" alt="Savu" style="width: 22px; height: 22px;" />
+          <span>Savu</span>
+        </div>
+        <span class="foot-tagline" data-i18n="foot.tagline">Save + Use · Save &amp; Reuse Web Files</span>
+      </div>
+      <div class="foot-links">
+        <a href="./docs/" data-doc-path="" data-i18n="nav.docs">Docs</a>
+        <a href="./docs/en/privacy" data-doc-path="privacy" data-i18n="foot.privacy">Privacy Policy</a>
+        <a href="https://github.com/savulabs/savu" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://github.com/savulabs/savu/releases" target="_blank" rel="noreferrer">Releases</a>
+        <a href="https://github.com/savulabs/savu/issues" target="_blank" rel="noreferrer">Issues</a>
+        <a href="#" data-i18n="foot.top">Back to top ↑</a>
+      </div>
+    </footer>
+
+    <script src="./locales/en.js"></script>
+    <script src="./locales/zh-cn.js"></script>
+    <script src="./locales/zh-tw.js"></script>
+    <script src="./locales/ja.js"></script>
+    <script src="./locales/ko.js"></script>
+    <script src="./locales/de.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

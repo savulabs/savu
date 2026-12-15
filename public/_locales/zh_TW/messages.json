@@ -1,0 +1,23 @@
+{
+  "extName": {
+    "message": "Savu · 網頁素材採集與取用"
+  },
+  "extDescription": {
+    "message": "懸停、拖曳或批次儲存網頁原圖、無損 DASH/M3U8 影片、音訊、截圖與 HTML，直存本機電腦、私有 NAS (WebDAV)、OneDrive、Dropbox 或 Google Drive，並支援跨網頁選檔回傳。"
+  },
+  "actionTitle": {
+    "message": "開啟 Savu 採集側邊欄"
+  },
+  "toggleBlacklistDesc": {
+    "message": "一鍵封鎖/恢復目前網站的 Savu 網頁入口"
+  },
+  "captureRegionDesc": {
+    "message": "區域框選截圖並儲存"
+  },
+  "captureVisibleDesc": {
+    "message": "擷取目前可視頁面並儲存"
+  },
+  "captureFullpageDesc": {
+    "message": "捲動擷取整頁長截圖並儲存"
+  }
+}

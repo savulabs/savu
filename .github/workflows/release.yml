@@ -1,0 +1,185 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release version tag (e.g. v0.1.0)'
+        required: true
+        default: 'v0.1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Package user release archive and store submission artifact
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          TAG="${INPUT_TAG:-${GITHUB_REF_NAME}}"
+          mkdir -p dist-release dist-store
+
+          # Public GitHub Release package (single user-ready sideload archive with fixed Extension ID)
+          pnpm run build:full
+          (cd .output/chrome-mv3 && zip -r "../../dist-release/savu-${TAG}.zip" .)
+          (cd dist-release && sha256sum *.zip > SHA256SUMS.txt)
+
+          # Chrome Web Store submission archive (no manifest.key, kept in Actions Artifacts only)
+          pnpm run build:chrome-store
+          (cd .output/chrome-mv3 && zip -r "../../dist-store/savu-chrome-store-${TAG}.zip" .)
+
+          ls -lh dist-release dist-store
+
+      - name: Upload Chrome Web Store archive as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: savu-chrome-store-${{ github.event.inputs.tag || github.ref_name }}
+          path: dist-store/*.zip
+          retention-days: 90
+
+      - name: Extract release notes from CHANGELOG.md
+        id: changelog
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          TAG="${INPUT_TAG:-${GITHUB_REF_NAME}}"
+          VERSION="${TAG#v}"
+          node -e '
+            const fs = require("node:fs");
+            const ver = process.argv[1];
+            if (!fs.existsSync("CHANGELOG.md")) process.exit(0);
+            const md = fs.readFileSync("CHANGELOG.md", "utf8");
+            const blocks = md.split(/(?=^## \[)/m);
+            const target = blocks.find((b) => b.startsWith(`## [${ver}]`));
+            if (target) {
+              const body = target.replace(/^## \[[^\n]*\n+/, "").trim();
+              if (body) {
+                fs.writeFileSync("dist-release/RELEASE_NOTES.md", body + "\n", "utf8");
+                console.log("Extracted notes for v" + ver);
+              }
+            }
+          ' "$VERSION"
+          if [ -s dist-release/RELEASE_NOTES.md ]; then
+            echo "has_notes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_notes=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: Savu ${{ github.event.inputs.tag || github.ref_name }}
+          body_path: ${{ steps.changelog.outputs.has_notes == 'true' && 'dist-release/RELEASE_NOTES.md' || '' }}
+          generate_release_notes: ${{ steps.changelog.outputs.has_notes != 'true' }}
+          files: |
+            dist-release/savu-*.zip
+            dist-release/SHA256SUMS.txt
+
+      - name: Notify Feishu on failure
+        if: failure()
+        env:
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          FEISHU_WEBHOOK_SECRET: ${{ secrets.FEISHU_WEBHOOK_SECRET }}
+          GH_WORKFLOW: ${{ github.workflow }}
+          GH_REPO: ${{ github.repository }}
+          GH_REF: ${{ github.event.inputs.tag || github.ref_name }}
+          GH_SHA: ${{ github.sha }}
+          GH_ACTOR: ${{ github.actor }}
+          GH_COMMIT_MSG: ${{ github.event.head_commit.message }}
+          GH_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node -e '
+            const crypto = require("node:crypto");
+            const url = (process.env.FEISHU_WEBHOOK_URL || "").trim();
+            if (!url) {
+              console.log("FEISHU_WEBHOOK_URL not set, skipping notification.");
+              process.exit(0);
+            }
+            const secret = (process.env.FEISHU_WEBHOOK_SECRET || "").trim();
+            const shortSha = (process.env.GH_SHA || "").slice(0, 7);
+            const firstLine = (process.env.GH_COMMIT_MSG || "").split("\n")[0] || "(no message)";
+            const payload = {
+              msg_type: "interactive",
+              card: {
+                header: {
+                  template: "red",
+                  title: {
+                    tag: "plain_text",
+                    content: `❌ Savu 构建失败 · ${process.env.GH_WORKFLOW}`,
+                  },
+                },
+                elements: [
+                  {
+                    tag: "markdown",
+                    content: [
+                      `**仓库**：${process.env.GH_REPO}`,
+                      `**分支 / 标签**：\`${process.env.GH_REF}\``,
+                      `**提交**：\`${shortSha}\` ${firstLine}`,
+                      `**触发人**：${process.env.GH_ACTOR}`,
+                    ].join("\n"),
+                  },
+                  {
+                    tag: "action",
+                    actions: [
+                      {
+                        tag: "button",
+                        type: "danger",
+                        text: { tag: "plain_text", content: "查看失败日志" },
+                        url: process.env.GH_RUN_URL,
+                      },
+                    ],
+                  },
+                ],
+              },
+            };
+            if (secret) {
+              const timestamp = String(Math.floor(Date.now() / 1000));
+              const sign = crypto
+                .createHmac("sha256", `${timestamp}\n${secret}`)
+                .update("")
+                .digest("base64");
+              payload.timestamp = timestamp;
+              payload.sign = sign;
+            }
+            fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            })
+              .then(async (res) => {
+                const text = await res.text();
+                console.log("Feishu response:", res.status, text);
+                if (!res.ok) process.exit(1);
+              })
+              .catch((err) => {
+                console.error("Feishu notify failed:", err);
+                process.exit(1);
+              });
+          '

@@ -1,0 +1,183 @@
+import { tr } from '../lib/i18n';
+import { getSniffedCandidatesForTab } from '../lib/media/media-sniffer';
+import type { SaveProgressInfo } from '../lib/types';
+
+let activeTasks = 0;
+
+export const activeProgress = new Map<string, SaveProgressInfo>();
+export const progressOriginTab = new Map<string, number>();
+export const tabDomCounts = new Map<number, number>();
+export const verifiedContentTabs = new Set<number>();
+
+const taskAbortControllers = new Map<string, AbortController>();
+const taskDownloadIds = new Map<string, number>();
+const cancelledRecordIds = new Set<string>();
+
+export const TASK_CANCELLED_CODE = 'SAVU_TASK_CANCELLED';
+
+export function createTaskCancelledError(): Error {
+  const err = new DOMException(tr('rt.taskCancelled'), 'AbortError');
+  (err as unknown as { savuCancelled?: boolean }).savuCancelled = true;
+  return err;
+}
+
+export function isAbortError(err: unknown): boolean {
+  if (!err) return false;
+  if ((err as { savuCancelled?: boolean }).savuCancelled) return true;
+  if (err instanceof DOMException && err.name === 'AbortError') return true;
+  if (err instanceof Error) {
+    return (
+      err.name === 'AbortError' ||
+      err.message.includes(TASK_CANCELLED_CODE) ||
+      err.message === 'USER_CANCELED'
+    );
+  }
+  return String(err).includes(TASK_CANCELLED_CODE);
+}
+
+export function registerTaskAbort(recordId: string): AbortController {
+  cancelledRecordIds.delete(recordId);
+  const ac = new AbortController();
+  taskAbortControllers.set(recordId, ac);
+  return ac;
+}
+
+export function registerTaskDownloadId(recordId: string, downloadId: number): void {
+  if (cancelledRecordIds.has(recordId)) {
+    chrome.downloads.cancel(downloadId, () => {});
+    return;
+  }
+  taskDownloadIds.set(recordId, downloadId);
+}
+
+export function unregisterTaskAbort(recordId: string): void {
+  taskAbortControllers.delete(recordId);
+  taskDownloadIds.delete(recordId);
+  setTimeout(() => {
+    cancelledRecordIds.delete(recordId);
+  }, 5000);
+}
+
+export function isTaskCancelled(recordId: string): boolean {
+  return cancelledRecordIds.has(recordId) || Boolean(taskAbortControllers.get(recordId)?.signal.aborted);
+}
+
+export async function cancelTask(recordId: string): Promise<boolean> {
+  const existingProgress = activeProgress.get(recordId);
+  const controller = taskAbortControllers.get(recordId);
+  const dlId = taskDownloadIds.get(recordId);
+  const hasTrackedTask = Boolean(controller || dlId !== undefined || existingProgress);
+
+  cancelledRecordIds.add(recordId);
+  if (controller && !controller.signal.aborted) {
+    controller.abort(createTaskCancelledError());
+  }
+  if (dlId !== undefined) {
+    chrome.downloads.cancel(dlId, () => {});
+    taskDownloadIds.delete(recordId);
+  }
+  // Notify offscreen document if this task is running HLS/DASH remux or blob fetch there
+  chrome.runtime
+    .sendMessage({ type: 'OFFSCREEN_CANCEL_TASK', recordId })
+    .catch(() => {});
+
+  if (existingProgress) {
+    emitProgress({
+      ...existingProgress,
+      stage: 'cancelled',
+      stageLabel: tr('rt.taskCancelled'),
+      percent: existingProgress.percent,
+      updatedAt: Date.now(),
+    });
+  }
+  return hasTrackedTask;
+}
+
+export function getActiveTasks(): number {
+  return activeTasks;
+}
+
+export function incrementActiveTasks(): void {
+  activeTasks++;
+  updateToolbarBadge();
+}
+
+export function decrementActiveTasks(errorFlash = false): void {
+  activeTasks = Math.max(0, activeTasks - 1);
+  updateToolbarBadge(errorFlash);
+}
+
+export function refreshTabResourceBadge(tabId: number): void {
+  if (activeTasks > 0) return;
+  const domCount = tabDomCounts.get(tabId) ?? 0;
+  const sniffCount = getSniffedCandidatesForTab(tabId).length;
+  const total = domCount + sniffCount;
+  const text = total <= 0 ? '' : total > 99 ? '99+' : String(total);
+  chrome.action.setBadgeBackgroundColor({ tabId, color: '#176249' }).catch(() => {});
+  chrome.action.setBadgeText({ tabId, text }).catch(() => {});
+}
+
+export function refreshAllOpenTabBadges(): void {
+  chrome.tabs.query({}, (tabs) => {
+    for (const tab of tabs) {
+      if (typeof tab.id === 'number') {
+        refreshTabResourceBadge(tab.id);
+      }
+    }
+  });
+}
+
+export function emitProgress(info: SaveProgressInfo): void {
+  // Ignore stale in-flight progress ticks arriving right after a user cancelled the task
+  if (cancelledRecordIds.has(info.recordId) && info.stage !== 'cancelled') {
+    return;
+  }
+  activeProgress.set(info.recordId, info);
+  chrome.runtime
+    .sendMessage({ type: 'SAVU_PROGRESS_UPDATE', payload: info })
+    .catch(() => {});
+  const tabId = progressOriginTab.get(info.recordId);
+  if (tabId !== undefined) {
+    chrome.tabs
+      .sendMessage(tabId, { type: 'SAVU_PROGRESS_UPDATE', payload: info })
+      .catch(() => {});
+  }
+  if (info.stage === 'completed' || info.stage === 'failed' || info.stage === 'cancelled') {
+    setTimeout(() => {
+      activeProgress.delete(info.recordId);
+      progressOriginTab.delete(info.recordId);
+    }, 2200);
+  }
+}
+
+export function setBadgeOnAllTabs(text: string, color: string): void {
+  chrome.action.setBadgeBackgroundColor({ color }).catch(() => {});
+  chrome.action.setBadgeText({ text }).catch(() => {});
+  chrome.tabs.query({}, (tabs) => {
+    for (const tab of tabs) {
+      if (typeof tab.id === 'number') {
+        chrome.action.setBadgeBackgroundColor({ tabId: tab.id, color }).catch(() => {});
+        chrome.action.setBadgeText({ tabId: tab.id, text }).catch(() => {});
+      }
+    }
+  });
+}
+
+export function updateToolbarBadge(errorFlash = false): void {
+  if (activeTasks > 0) {
+    setBadgeOnAllTabs(`↓${activeTasks}`, '#0f766e');
+    return;
+  }
+  if (errorFlash) {
+    setBadgeOnAllTabs('!', '#b91c1c');
+    setTimeout(() => {
+      if (activeTasks === 0) {
+        chrome.action.setBadgeText({ text: '' }).catch(() => {});
+        refreshAllOpenTabBadges();
+      }
+    }, 3500);
+    return;
+  }
+  chrome.action.setBadgeText({ text: '' }).catch(() => {});
+  refreshAllOpenTabBadges();
+}
