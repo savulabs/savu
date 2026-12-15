@@ -27,9 +27,7 @@
   <img src="https://img.shields.io/badge/Languages-多語言支援-176249" alt="多語言支援" />
 </p>
 
-<p align="center">
-  <img src="./readme-cover.webp" width="900" alt="Savu · 網頁素材採集與取用" />
-</p>
+https://github.com/user-attachments/assets/790d1dce-8ea5-4ebc-b093-4b483725223f
 
 ---
 

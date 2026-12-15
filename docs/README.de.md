@@ -27,9 +27,7 @@
   <img src="https://img.shields.io/badge/Languages-Mehrsprachig-176249" alt="Mehrsprachig" />
 </p>
 
-<p align="center">
-  <img src="./readme-cover.webp" width="900" alt="Savu · Web-Dateien speichern & nutzen" />
-</p>
+https://github.com/user-attachments/assets/c16f9923-eef9-4ad0-8b41-2fac1d0907e3
 
 ---
 
