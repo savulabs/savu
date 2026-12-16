@@ -72,8 +72,30 @@ export async function openInPageQuickCollectModal(ctx: ContentCtx) {
 
   const foot = document.createElement('div');
   foot.className = 'savu-modal-foot';
+  foot.style.cssText = 'flex-wrap:wrap;gap:8px;justify-content:space-between;';
   const countSpan = document.createElement('span');
-  countSpan.style.cssText = 'margin-right:auto;font-size:12px;color:#4d5e56;';
+  countSpan.style.cssText = 'font-size:12px;color:#4d5e56;white-space:nowrap;';
+
+  const targets = ctx.getAllWritableTargets();
+  const targetWrap = document.createElement('div');
+  targetWrap.style.cssText = 'display:flex;align-items:center;gap:6px;flex:1;min-width:180px;max-width:340px;';
+  const targetLabel = document.createElement('span');
+  targetLabel.style.cssText = 'font-size:11.5px;color:#4d5e56;font-weight:600;white-space:nowrap;';
+  targetLabel.textContent = t(curLoc, 'vc.targetLabel');
+  const targetSelect = document.createElement('select');
+  targetSelect.className = 'savu-vc-select';
+  targetSelect.style.cssText = 'flex:1;min-width:0;padding:5px 8px;font-size:12px;';
+  targets.forEach((item, idx) => {
+    const opt = document.createElement('option');
+    opt.value = String(idx);
+    opt.textContent = `${item.label.replace(/^●\s*/, '')} · ${item.sub}`;
+    targetSelect.appendChild(opt);
+  });
+  targetSelect.value = '0';
+  targetWrap.append(targetLabel, targetSelect);
+
+  const btnGroup = document.createElement('div');
+  btnGroup.style.cssText = 'display:flex;align-items:center;gap:8px;flex:none;';
   const btnSave = document.createElement('button');
   btnSave.type = 'button';
   btnSave.className = 'savu-btn-primary';
@@ -177,16 +199,16 @@ export async function openInPageQuickCollectModal(ctx: ContentCtx) {
   bar.append(tabsWrap, btnSelectAll);
 
   btnSave.onclick = async () => {
-    const def = ctx.getDefaultTarget();
-    if (!def || selected.size === 0) return;
+    const chosenTarget = targets[Number(targetSelect.value)]?.target || ctx.getDefaultTarget();
+    if (!chosenTarget || selected.size === 0) return;
     const picked = items.filter((i) => selected.has(i.id));
     closeModal();
-    ctx.showToast(t(curLoc, 'cs.savingTo', { storage: def.storageName }));
+    ctx.showToast(t(curLoc, 'cs.savingTo', { storage: chosenTarget.storageName }));
     const res = await chrome.runtime.sendMessage({
       type: 'SAVU_SAVE_BATCH',
       payload: {
         items: picked,
-        target: def,
+        target: chosenTarget,
         pageUrl: location.href,
         pageTitle: document.title,
         entryPoint: 'quick_modal',
@@ -199,7 +221,7 @@ export async function openInPageQuickCollectModal(ctx: ContentCtx) {
         : t(curLoc, 'cs.quickCollectDone', {
             ok: okCount,
             total: picked.length,
-            storage: def.storageName,
+            storage: chosenTarget.storageName,
           }),
     );
   };
@@ -211,7 +233,8 @@ export async function openInPageQuickCollectModal(ctx: ContentCtx) {
   btnClose.onclick = closeModal;
 
   body.append(bar, grid);
-  foot.append(countSpan, btnClose, btnSave);
+  btnGroup.append(btnClose, btnSave);
+  foot.append(countSpan, targetWrap, btnGroup);
   modal.append(head, body, foot);
   ctx.modalMaskEl.appendChild(modal);
   render();

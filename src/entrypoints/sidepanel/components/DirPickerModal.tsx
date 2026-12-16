@@ -11,6 +11,7 @@ export interface DirPickerContext {
   username?: string;
   password?: string;
   initialDir: string;
+  disallowRoot?: boolean;
   onSelect: (chosenDir: string) => void | Promise<void>;
 }
 
@@ -34,7 +35,10 @@ export function DirPickerModal({
     setSelectedDir(ctx.initialDir || '/');
   }, [ctx.initialDir, ctx.storageId, ctx.baseUrl]);
 
+  const isRootBlocked = Boolean(ctx.disallowRoot) && !(selectedDir || '/').replace(/\/+$/, '');
+
   const handleConfirm = async () => {
+    if (isRootBlocked) return;
     setConfirming(true);
     try {
       await ctx.onSelect(selectedDir);
@@ -76,6 +80,12 @@ export function DirPickerModal({
           />
         </div>
 
+        {isRootBlocked && (
+          <div className="border-t border-[#f3d9a4] bg-[#fef7e6] px-4 py-1.5 text-[11px] font-medium text-[#8a4b00]">
+            ⚠ {t(locale, 'dirPicker.rootNotAllowed')}
+          </div>
+        )}
+
         <div className="flex items-center justify-between gap-2 border-t border-[#cbd8d0] bg-[#f8faf8] px-4 py-2.5">
           <span className="min-w-0 truncate font-mono text-[11px] text-[#176249]" title={selectedDir}>
             {t(locale, 'dirPicker.current', { dir: selectedDir })}
@@ -91,7 +101,7 @@ export function DirPickerModal({
             </button>
             <button
               type="button"
-              disabled={confirming}
+              disabled={confirming || isRootBlocked}
               onClick={handleConfirm}
               className="rounded-md bg-[#176249] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#124f3a] disabled:opacity-60"
             >

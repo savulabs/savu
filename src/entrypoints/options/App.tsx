@@ -434,27 +434,44 @@ export default function OptionsApp() {
           onClose={() => setNasModalState(null)}
           onBrowseDir={(params) => setDirPickerCtx(params)}
           onSave={async (data) => {
-            await upsertStorage(
-              {
-                id: data.id,
-                name: data.name,
-                kind: 'webdav',
-                brand: data.brand,
-                defaultDir: data.defaultDir,
-                isDefault: data.setAsDefault,
-                readOnly: false,
-                status: 'ready',
-                webdav: {
-                  baseUrl: data.baseUrl,
-                  username: data.username,
-                  password: data.password,
-                },
+            const wasEditing = Boolean(nasModalState.editing);
+            const savedProfile: StorageProfile = {
+              id: data.id,
+              name: data.name,
+              kind: 'webdav',
+              brand: data.brand,
+              defaultDir: data.defaultDir,
+              isDefault: data.setAsDefault,
+              readOnly: false,
+              status: 'ready',
+              webdav: {
+                baseUrl: data.baseUrl,
+                username: data.username,
+                password: data.password,
               },
-              data.setAsDefault,
-            );
+            };
+            await upsertStorage(savedProfile, data.setAsDefault);
             setNasModalState(null);
             await hydrate();
             notify(t(locale, data.setAsDefault ? 'nas.savedDefault' : 'nas.saved'));
+
+            // Guide newly connected NAS users out of virtual root "/" to prevent HTTP 405 on first upload
+            const normDir = (data.defaultDir || '/').replace(/\/+$/, '');
+            if (!wasEditing && !normDir) {
+              setDirPickerCtx({
+                title: t(locale, 'dirPicker.pickDefaultTitle', { name: data.name }),
+                storageId: savedProfile.id,
+                initialDir: '/',
+                onSelect: async (chosen) => {
+                  await upsertStorage(
+                    { ...savedProfile, defaultDir: chosen, readOnly: false },
+                    savedProfile.isDefault,
+                  );
+                  await hydrate();
+                  notify(t(locale, 'storage.dirUpdated', { dir: chosen }));
+                },
+              });
+            }
           }}
         />
       )}

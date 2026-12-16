@@ -169,6 +169,11 @@ export function StorageSection({
                         {t(locale, 'storage.dirLabel', { dir: st.defaultDir || '/' })}
                         {accountHint ? ` · ${accountHint}` : ''}
                       </div>
+                      {st.kind === 'webdav' && !(st.defaultDir || '/').replace(/\/+$/, '') && (
+                        <div className="mt-1 inline-flex items-center gap-1 rounded-md bg-[#fef7e6] px-2 py-0.5 text-[10.5px] font-semibold text-[#8a4b00]">
+                          ⚠ {t(locale, 'nas.rootDirWarning')}
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -200,6 +205,7 @@ export function StorageSection({
                           title: t(locale, 'dirPicker.pickDefaultTitle', { name: displayName }),
                           storageId: st.id,
                           initialDir: st.defaultDir || '/',
+                          disallowRoot: st.kind === 'webdav' && st.brand !== 'custom',
                           onSelect: async (chosen) => {
                             await upsertStorage(
                               { ...st, defaultDir: chosen, readOnly: false },

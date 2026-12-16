@@ -10,6 +10,8 @@ export interface HlsManifestMeta {
   variantCount?: number;
   hasSubtitles?: boolean;
   shortLabel?: string;
+  /** Resolved lowest-bandwidth variant sub-playlist URL for lightweight duration probing */
+  probeVariantUrl?: string;
 }
 
 function parseAttrList(raw: string): Record<string, string> {
@@ -84,9 +86,12 @@ export function parseHlsManifestMeta(text: string, url: string): HlsManifestMeta
     let bestHeight: number | undefined;
     let bestArea = 0;
     let maxBandwidth = 0;
+    let minVariantBw = Number.POSITIVE_INFINITY;
+    let probeVariantUrl: string | undefined;
     let variantCount = 0;
 
-    for (const line of lines) {
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
       if (!line.startsWith('#EXT-X-STREAM-INF:')) continue;
       variantCount++;
       const attrs = parseAttrList(line.slice('#EXT-X-STREAM-INF:'.length));
@@ -102,6 +107,30 @@ export function parseHlsManifestMeta(text: string, url: string): HlsManifestMeta
           bestHeight = h;
         }
       }
+      // Find the variant URI line immediately following #EXT-X-STREAM-INF
+      let uriLine = '';
+      for (let j = i + 1; j < lines.length; j++) {
+        const next = lines[j];
+        if (!next) continue;
+        if (next.startsWith('#')) {
+          if (next.startsWith('#EXT-X-STREAM-INF:')) break;
+          continue;
+        }
+        uriLine = next;
+        break;
+      }
+      if (uriLine) {
+        try {
+          const resolved = new URL(uriLine, url).href;
+          const sortBw = bw > 0 ? bw : Number.MAX_SAFE_INTEGER;
+          if (!probeVariantUrl || sortBw < minVariantBw) {
+            minVariantBw = sortBw;
+            probeVariantUrl = resolved;
+          }
+        } catch {
+          // ignore malformed variant URI
+        }
+      }
     }
 
     return {
@@ -114,6 +143,7 @@ export function parseHlsManifestMeta(text: string, url: string): HlsManifestMeta
       variantCount,
       hasSubtitles,
       shortLabel,
+      probeVariantUrl,
     };
   }
 

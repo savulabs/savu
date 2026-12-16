@@ -93,35 +93,6 @@ export function RemoteFilesTab({
     }
   };
 
-  const deliverFileToPage = async (storage: StorageProfile, entry: WebDavEntry) => {
-    const storageName = getStorageDisplayName(storage, locale);
-    onNotify(t(locale, 'browser.readingFile', { storage: storageName, file: entry.name }));
-    const readRes = await chrome.runtime.sendMessage({
-      type: 'SAVU_WEBDAV_READ_FILE',
-      payload: { storageId: storage.id, path: entry.path },
-    });
-    if (!readRes?.ok) {
-      onNotify(
-        t(locale, 'browser.readFail', {
-          error: readRes?.error || t(locale, 'common.unknownError'),
-        }),
-      );
-      return;
-    }
-    const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!activeTab?.id) return;
-    const deliverRes = await chrome.tabs
-      .sendMessage(activeTab.id, {
-        type: 'SAVU_DELIVER_FILES_TO_PAGE',
-        payload: {
-          files: [{ name: entry.name, mime: readRes.mime, base64: readRes.base64 }],
-        },
-      })
-      .catch(() => null);
-    if (deliverRes?.ok) onNotify(t(locale, 'browser.deliverOk', { file: entry.name }));
-    else onNotify(deliverRes?.error || t(locale, 'browser.deliverFail'));
-  };
-
   const handleDropIntoFolder = async (folderPath: string, dt: DataTransfer) => {
     if (!selectedRemote) return;
     const storageName = getStorageDisplayName(selectedRemote, locale);
@@ -358,7 +329,6 @@ export function RemoteFilesTab({
             locale={locale}
             mode="files"
             allowCreateFolder
-            onDeliverFile={(entry) => deliverFileToPage(selectedRemote, entry)}
             onDropIntoFolder={handleDropIntoFolder}
             onFileDragStart={handleFileDragStart}
             onFileDragEnd={handleFileDragEnd}

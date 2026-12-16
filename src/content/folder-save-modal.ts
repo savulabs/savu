@@ -1,5 +1,5 @@
 import { isRemoteStorageProfile } from '../lib/cloud/registry';
-import { sanitizeFilename } from '../lib/filename';
+import { isIgnoredRemoteEntry, sanitizeFilename } from '../lib/filename';
 import { getStorageDisplayName, t } from '../lib/i18n';
 import type { MediaCandidate, SaveTarget, StorageProfile, WebDavEntry } from '../lib/types';
 import type { ContentCtx } from './context';
@@ -177,7 +177,9 @@ export async function openCustomFolderSaveModal(
         else ctx.showToast(res?.error || t(curLoc, 'common.unknownError'));
         return;
       }
-      const dirs = ((res.entries || []) as WebDavEntry[]).filter((e) => e.isDir);
+      const dirs = ((res.entries || []) as WebDavEntry[]).filter(
+        (e) => e.isDir && !isIgnoredRemoteEntry(e.name),
+      );
       cache.set(clean, dirs);
     } catch (err) {
       if (clean === '/') loadError = err instanceof Error ? err.message : String(err);

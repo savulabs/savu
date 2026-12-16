@@ -5,6 +5,8 @@ import {
   formatBytes,
   inferFilenameFromUrl,
   inferFormatFromUrl,
+  isIgnoredRemoteEntry,
+  isPreviewableImageFile,
   normalizeMediaUrl,
   sanitizeFilename,
 } from '../filename';
@@ -49,5 +51,26 @@ describe('filename & path helpers', () => {
     expect(formatBytes(512)).toBe('512 B');
     expect(formatBytes(1536)).toBe('1.5 KB');
     expect(formatBytes(12 * 1024 * 1024)).toBe('12 MB');
+  });
+
+  it('identifies OS and NAS system junk entries to ignore in file browsers', () => {
+    expect(isIgnoredRemoteEntry('.DS_Store')).toBe(true);
+    expect(isIgnoredRemoteEntry('._.DS_Store')).toBe(true);
+    expect(isIgnoredRemoteEntry('._photo.png')).toBe(true);
+    expect(isIgnoredRemoteEntry('#recycle')).toBe(true);
+    expect(isIgnoredRemoteEntry('@eaDir')).toBe(true);
+    expect(isIgnoredRemoteEntry('Thumbs.db')).toBe(true);
+    expect(isIgnoredRemoteEntry('desktop.ini')).toBe(true);
+    expect(isIgnoredRemoteEntry('vacation_photo.jpg')).toBe(false);
+    expect(isIgnoredRemoteEntry('webDav test')).toBe(false);
+  });
+
+  it('detects previewable image files by extension or MIME type', () => {
+    expect(isPreviewableImageFile('hero.png')).toBe(true);
+    expect(isPreviewableImageFile('banner.WEBP')).toBe(true);
+    expect(isPreviewableImageFile('photo.avif')).toBe(true);
+    expect(isPreviewableImageFile('clip.mp4')).toBe(false);
+    expect(isPreviewableImageFile('raw_blob', 'image/jpeg')).toBe(true);
+    expect(isPreviewableImageFile('doc.pdf', 'application/pdf')).toBe(false);
   });
 });

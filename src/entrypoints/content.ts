@@ -15,6 +15,7 @@ import { openInPageNasPicker } from '../content/reuse-modal';
 import { createScreenshotController } from '../content/screenshot-crop';
 import { SHADOW_STYLES } from '../content/styles';
 import { openVideoConfirmModal } from '../content/video-modal';
+import { isRemoteStorageProfile } from '../lib/cloud/registry';
 import { normalizeMediaUrl } from '../lib/filename';
 import { getStorageDisplayName, resolveLocale, setActiveRuntimeLocale, t } from '../lib/i18n';
 import { captureStandaloneHtmlSnapshot } from '../lib/media/html-snapshot';
@@ -69,6 +70,9 @@ export default defineContentScript({
     let uploadInterceptHookInjected = false;
     let bypassNextInputClick: HTMLInputElement | null = null;
     let floatingShotDismissedThisPage = false;
+    let uploadPromptShownThisSession = false;
+    let uploadPromptHideTimer: number | null = null;
+    let uploadPromptHovering = false;
 
     const hostEl = document.createElement('div');
     hostEl.id = 'savu-extension-root';
@@ -90,6 +94,8 @@ export default defineContentScript({
     modalMaskEl.className = 'savu-modal-mask';
     const toastEl = document.createElement('div');
     toastEl.className = 'savu-toast';
+    const uploadPromptEl = document.createElement('div');
+    uploadPromptEl.className = 'savu-upload-prompt';
     const shotOverlayEl = document.createElement('div');
     shotOverlayEl.className = 'savu-shot-overlay';
     const floatShotEl = document.createElement('div');
@@ -209,7 +215,17 @@ export default defineContentScript({
       { signal: sig },
     );
 
-    shadow.append(hoverEl, menuEl, uploadChipEl, dragDockEl, modalMaskEl, toastEl, shotOverlayEl, floatShotEl);
+    shadow.append(
+      hoverEl,
+      menuEl,
+      uploadChipEl,
+      dragDockEl,
+      modalMaskEl,
+      toastEl,
+      uploadPromptEl,
+      shotOverlayEl,
+      floatShotEl,
+    );
     document.documentElement.appendChild(hostEl);
 
     function currentPageKey(): string {
@@ -801,7 +817,10 @@ export default defineContentScript({
     document.addEventListener(
       'mouseover',
       async (e) => {
-        const target = e.target;
+        if (e.target === hostEl || (e.target instanceof Node && hostEl.contains(e.target))) return;
+        const composed = typeof e.composedPath === 'function' ? e.composedPath() : [];
+        if (composed.includes(hostEl)) return;
+        const target = (composed[0] instanceof Element ? composed[0] : null) ?? e.target;
         if (!cached) await refreshState();
 
         // 1. Check upload visual anchor hover (non-intrusive S floating chip)
@@ -811,8 +830,9 @@ export default defineContentScript({
             if (uploadHideTimer) window.clearTimeout(uploadHideTimer);
             activeUploadMatch = uploadMatch;
             uploadChipEl.classList.add('visible');
+            const anchorRect = uploadMatch.anchor.getBoundingClientRect();
             computePosition(uploadMatch.anchor, uploadChipEl, {
-              placement: 'top-end',
+              placement: anchorRect.width > 220 ? 'top-start' : 'top-end',
               strategy: 'fixed',
               middleware: [offset(4), flip(), shift({ padding: 8 })],
             }).then(({ x, y }) => {
@@ -913,7 +933,7 @@ export default defineContentScript({
           if (uploadHideTimer) window.clearTimeout(uploadHideTimer);
           uploadHideTimer = window.setTimeout(() => {
             uploadChipEl.classList.remove('visible');
-          }, 220);
+          }, 450);
         }
       },
       { capture: true, signal: sig },
@@ -923,7 +943,7 @@ export default defineContentScript({
       if (uploadHideTimer) window.clearTimeout(uploadHideTimer);
     });
     uploadChipEl.addEventListener('mouseleave', () => {
-      uploadHideTimer = window.setTimeout(() => uploadChipEl.classList.remove('visible'), 200);
+      uploadHideTimer = window.setTimeout(() => uploadChipEl.classList.remove('visible'), 300);
     });
     uploadChipEl.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -933,11 +953,175 @@ export default defineContentScript({
       }
     });
 
-    // Opt-in file input click interception (only active on domains/pages explicitly enabled by the user)
+    const UPLOAD_PROMPT_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+    const UPLOAD_PROMPT_MAX_IGNORES = 2;
+    const UPLOAD_PROMPT_AUTO_HIDE_MS = 10_000;
+
+    function hideUploadPrompt() {
+      if (uploadPromptHideTimer) {
+        window.clearTimeout(uploadPromptHideTimer);
+        uploadPromptHideTimer = null;
+      }
+      uploadPromptEl.classList.remove('visible');
+    }
+
+    function scheduleUploadPromptAutoHide() {
+      if (uploadPromptHideTimer) window.clearTimeout(uploadPromptHideTimer);
+      if (uploadPromptHovering || !uploadPromptEl.classList.contains('visible')) return;
+      // Wait for browser window to regain focus (e.g. after native OS file dialog closes)
+      if (!document.hasFocus()) return;
+      uploadPromptHideTimer = window.setTimeout(() => {
+        hideUploadPrompt();
+      }, UPLOAD_PROMPT_AUTO_HIDE_MS);
+    }
+
+    uploadPromptEl.addEventListener('mouseenter', () => {
+      uploadPromptHovering = true;
+      if (uploadPromptHideTimer) {
+        window.clearTimeout(uploadPromptHideTimer);
+        uploadPromptHideTimer = null;
+      }
+    });
+    uploadPromptEl.addEventListener('mouseleave', () => {
+      uploadPromptHovering = false;
+      scheduleUploadPromptAutoHide();
+    });
+    window.addEventListener(
+      'focus',
+      () => {
+        if (uploadPromptEl.classList.contains('visible')) {
+          scheduleUploadPromptAutoHide();
+        }
+      },
+      { signal: sig },
+    );
+
+    async function maybeShowUploadInterceptPrompt() {
+      if (uploadPromptShownThisSession) return;
+      if (!cached) await refreshState();
+      if (!cached || isDisabledOnCurrentPage() || isUploadInterceptEnabledOnCurrentPage()) return;
+      // Only prompt users who actually connected at least one NAS or Cloud Drive
+      if (!cached.storages.some((s) => isRemoteStorageProfile(s))) return;
+
+      const host = location.hostname.toLowerCase();
+      if (!host) return;
+      const dismissed = cached.settings.uploadPromptDismissedHosts ?? [];
+      if (dismissed.includes(host)) return;
+
+      const stats = cached.settings.uploadPromptStats ?? {};
+      const stat = stats[host];
+      if (stat && (stat.count >= UPLOAD_PROMPT_MAX_IGNORES || Date.now() - stat.lastShownAt < UPLOAD_PROMPT_COOLDOWN_MS)) {
+        return;
+      }
+
+      uploadPromptShownThisSession = true;
+      const nextStats = {
+        ...stats,
+        [host]: { count: (stat?.count ?? 0) + 1, lastShownAt: Date.now() },
+      };
+      chrome.runtime
+        .sendMessage({
+          type: 'SAVU_UPDATE_SETTINGS',
+          payload: { uploadPromptStats: nextStats },
+        })
+        .catch(() => {});
+
+      const curLoc = loc();
+      uploadPromptEl.innerHTML = '';
+
+      const head = document.createElement('div');
+      head.className = 'savu-upload-prompt-head';
+      const titleWrap = document.createElement('span');
+      titleWrap.className = 'savu-upload-prompt-title';
+      titleWrap.innerHTML = `<span class="savu-s-dot" style="background:none;overflow:hidden;border-radius:5px;">${SAVU_MARK_SVG}</span><span></span>`;
+      const titleSpan = titleWrap.querySelector('span:last-child');
+      if (titleSpan) titleSpan.textContent = t(curLoc, 'cs.uploadPromptTitle');
+
+      const dismissHostPermanently = async () => {
+        hideUploadPrompt();
+        const latestDismissed = Array.from(
+          new Set([...(cached?.settings.uploadPromptDismissedHosts ?? []), host]),
+        );
+        await chrome.runtime
+          .sendMessage({
+            type: 'SAVU_UPDATE_SETTINGS',
+            payload: { uploadPromptDismissedHosts: latestDismissed },
+          })
+          .catch(() => {});
+        await refreshState();
+      };
+
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'savu-upload-prompt-close';
+      closeBtn.textContent = '×';
+      closeBtn.title = t(curLoc, 'cs.uploadPromptDismiss');
+      closeBtn.onclick = (ev) => {
+        ev.stopPropagation();
+        void dismissHostPermanently();
+      };
+      head.append(titleWrap, closeBtn);
+
+      const desc = document.createElement('div');
+      desc.className = 'savu-upload-prompt-desc';
+      desc.textContent = t(curLoc, 'cs.uploadPromptDesc');
+
+      const actions = document.createElement('div');
+      actions.className = 'savu-upload-prompt-actions';
+
+      const btnHost = document.createElement('button');
+      btnHost.type = 'button';
+      btnHost.className = 'savu-btn primary';
+      btnHost.textContent = t(curLoc, 'cs.uploadPromptHost');
+      btnHost.onclick = async (ev) => {
+        ev.stopPropagation();
+        hideUploadPrompt();
+        await chrome.runtime
+          .sendMessage({
+            type: 'SAVU_TOGGLE_UPLOAD_INTERCEPT_HOST',
+            payload: { host, enabled: true },
+          })
+          .catch(() => {});
+        await refreshState();
+        showToast(t(curLoc, 'cs.uploadPromptEnabledHost', { host }));
+      };
+
+      const btnPage = document.createElement('button');
+      btnPage.type = 'button';
+      btnPage.className = 'savu-btn';
+      btnPage.textContent = t(curLoc, 'cs.uploadPromptPage');
+      btnPage.onclick = async (ev) => {
+        ev.stopPropagation();
+        hideUploadPrompt();
+        await chrome.runtime
+          .sendMessage({
+            type: 'SAVU_TOGGLE_UPLOAD_INTERCEPT_PAGE',
+            payload: { pageKey: currentPageKey(), enabled: true },
+          })
+          .catch(() => {});
+        await refreshState();
+        showToast(t(curLoc, 'cs.uploadPromptEnabledPage'));
+      };
+
+      const btnDismiss = document.createElement('button');
+      btnDismiss.type = 'button';
+      btnDismiss.className = 'savu-upload-prompt-dismiss';
+      btnDismiss.textContent = t(curLoc, 'cs.uploadPromptDismiss');
+      btnDismiss.onclick = (ev) => {
+        ev.stopPropagation();
+        void dismissHostPermanently();
+      };
+
+      actions.append(btnHost, btnPage, btnDismiss);
+      uploadPromptEl.append(head, desc, actions);
+      uploadPromptEl.classList.add('visible');
+      scheduleUploadPromptAutoHide();
+    }
+
+    // Opt-in file input click interception + passive non-blocking prompt for unrecognized uploads
     window.addEventListener(
       'click',
       (e) => {
-        if (!isUploadInterceptEnabledOnCurrentPage()) return;
         const path = typeof e.composedPath === 'function' ? e.composedPath() : [e.target];
         const firstTarget = path[0] ?? e.target;
         let fileInput: HTMLInputElement | null = null;
@@ -955,6 +1139,15 @@ export default defineContentScript({
           }
         }
         if (!fileInput) return;
+
+        if (!isUploadInterceptEnabledOnCurrentPage()) {
+          // Never hijack or block native file chooser — passively offer a one-time opt-in card
+          // only when this upload control wasn't recognized by the static hover chip.
+          if (!resolveUploadVisualAnchor(fileInput)) {
+            void maybeShowUploadInterceptPrompt();
+          }
+          return;
+        }
 
         if (bypassNextInputClick === fileInput) {
           bypassNextInputClick = null;
@@ -1105,8 +1298,12 @@ export default defineContentScript({
           includeSmall: Boolean(msg.payload?.includeSmall),
         });
         const pagePoster = getPageVideoPosterUrl(document);
+        const domMediaUrls = items.filter((i) => i.kind !== 'image').map((i) => normalizeMediaUrl(i.url));
         chrome.runtime
-          .sendMessage({ type: 'SAVU_REPORT_TAB_MEDIA_COUNT', payload: { domCount: items.length } })
+          .sendMessage({
+            type: 'SAVU_REPORT_TAB_MEDIA_COUNT',
+            payload: { domCount: items.length, domMediaUrls },
+          })
           .catch(() => {});
         sendResponse({
           ok: true,
@@ -1216,9 +1413,13 @@ export default defineContentScript({
         const minW = cached?.settings.hoverMinWidth ?? 120;
         const minH = cached?.settings.hoverMinHeight ?? 120;
         const items = scanPageMedia({ minWidth: minW, minHeight: minH, includeSmall: false });
+        const domMediaUrls = items.filter((i) => i.kind !== 'image').map((i) => normalizeMediaUrl(i.url));
         try {
           chrome.runtime
-            .sendMessage({ type: 'SAVU_REPORT_TAB_MEDIA_COUNT', payload: { domCount: items.length } })
+            .sendMessage({
+              type: 'SAVU_REPORT_TAB_MEDIA_COUNT',
+              payload: { domCount: items.length, domMediaUrls },
+            })
             .catch(() => {});
         } catch {
           // Extension context invalidated after reload

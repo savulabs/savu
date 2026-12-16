@@ -260,6 +260,10 @@ export interface SavuSettings {
   uploadInterceptHosts: string[];
   /** Opt-in exact page URLs (origin + pathname) where file upload clicks are intercepted */
   uploadInterceptPages: string[];
+  /** Domain hostnames where the passive upload-intercept suggestion card was permanently dismissed */
+  uploadPromptDismissedHosts?: string[];
+  /** Per-domain passive upload-intercept prompt impression counter & cooldown timestamp */
+  uploadPromptStats?: Record<string, { count: number; lastShownAt: number }>;
 }
 
 export interface WebDavEntry {
@@ -345,7 +349,8 @@ export type RuntimeMessage =
   | { type: 'SAVU_GET_SNIFFED_MEDIA'; payload: { tabId: number; pageTitle?: string } }
   | { type: 'SAVU_GET_SNIFFED_MEDIA_FOR_SELF'; payload?: { pageTitle?: string } }
   | { type: 'SAVU_PROBE_HLS_META'; payload: { urls: string[]; pageUrl?: string } }
-  | { type: 'SAVU_REPORT_TAB_MEDIA_COUNT'; payload: { domCount: number } }
+  | { type: 'SAVU_REPORT_TAB_MEDIA_COUNT'; payload: { domCount: number; domMediaUrls?: string[] } }
+  | { type: 'SAVU_SYNC_TAB_BADGE_COUNT'; payload: { tabId: number; count: number } }
   | { type: 'SAVU_SCAN_PAGE'; payload?: { includeSmall?: boolean } }
   | { type: 'SAVU_LOAD_MORE_START' }
   | {

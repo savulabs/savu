@@ -11,6 +11,30 @@ interface DirectVideoMeta {
   durationSec?: number;
 }
 
+/** Extract numeric media ID shared between X/Twitter HLS URLs and poster image URLs */
+function extractSocialVideoId(rawUrl?: string): string | null {
+  if (!rawUrl) return null;
+  const m = rawUrl.match(/(?:amplify_video|ext_tw_video|tweet_video)(?:_thumb)?\/(\d{6,})/i);
+  return m ? m[1] : null;
+}
+
+/** Collect poster URLs keyed by shared media ID (e.g. X/Twitter video_thumb IDs) from current DOM */
+function collectDomPostersByVideoId(): Map<string, string> {
+  const map = new Map<string, string>();
+  const register = (url?: string | null) => {
+    if (!url || !/^https?:/i.test(url)) return;
+    const id = extractSocialVideoId(url);
+    if (id && !map.has(id)) map.set(id, url);
+  };
+  document.querySelectorAll('video[poster]').forEach((v) => {
+    register((v as HTMLVideoElement).poster);
+  });
+  document.querySelectorAll('img[src]').forEach((img) => {
+    register((img as HTMLImageElement).currentSrc || (img as HTMLImageElement).src);
+  });
+  return map;
+}
+
 export function openVideoConfirmModal(
   ctx: ContentCtx,
   candidates: MediaCandidate[],
@@ -49,6 +73,29 @@ export function openVideoConfirmModal(
       : undefined;
   const hoveredHeight = hoveredVideoEl?.videoHeight || undefined;
   const hoveredPreview = hoveredVideoEl ? findVideoPreviewUrl(hoveredVideoEl) : undefined;
+  const hoveredVideoId = extractSocialVideoId(hoveredPreview || hoveredVideoEl?.poster);
+  const domPostersById = collectDomPostersByVideoId();
+
+  const resolvePosterForCandidate = (c: MediaCandidate, idx: number): string | undefined => {
+    if (c.previewUrl) return c.previewUrl;
+    const vidId = extractSocialVideoId(c.url);
+    if (vidId && domPostersById.has(vidId)) {
+      return domPostersById.get(vidId);
+    }
+    if (candidates.length === 1 || idx === matchedIdx) {
+      return hoveredPreview;
+    }
+    return undefined;
+  };
+
+  // Immediate exact match by shared media ID (e.g. X/Twitter tweet video ID) before async probes finish
+  if (hoveredVideoId) {
+    const idMatchIdx = candidates.findIndex((c) => extractSocialVideoId(c.url) === hoveredVideoId);
+    if (idMatchIdx >= 0) {
+      matchedIdx = idMatchIdx;
+      selectedIdx = idMatchIdx;
+    }
+  }
 
   const splitFilename = (name: string) => {
     const dot = name.lastIndexOf('.');
@@ -323,6 +370,17 @@ export function openVideoConfirmModal(
   };
 
   const recomputeBestMatch = (): boolean => {
+    if (hoveredVideoId) {
+      const idMatchIdx = candidates.findIndex((c) => extractSocialVideoId(c.url) === hoveredVideoId);
+      if (idMatchIdx >= 0) {
+        matchedIdx = idMatchIdx;
+        if (!userPickedStream && selectedIdx !== idMatchIdx) {
+          selectedIdx = idMatchIdx;
+          return true;
+        }
+        return false;
+      }
+    }
     if (hoveredDuration === undefined) return false;
     let bestScore = Number.POSITIVE_INFINITY;
     let bestIdx = -1;
@@ -381,8 +439,7 @@ export function openVideoConfirmModal(
     const renderPosterFallback = (noteText: string) => {
       stopActiveMedia();
       stage.innerHTML = '';
-      const posterSrc =
-        cur.previewUrl || (candidates.length === 1 || selectedIdx === matchedIdx ? hoveredPreview : undefined);
+      const posterSrc = resolvePosterForCandidate(cur, selectedIdx);
       if (posterSrc) {
         const img = document.createElement('img');
         img.src = posterSrc;
@@ -397,13 +454,14 @@ export function openVideoConfirmModal(
 
     const isHls = cur.format === 'HLS';
     const isDash = cur.requiresMux && cur.format === 'DASH';
+    const resolvedPoster = resolvePosterForCandidate(cur, selectedIdx);
 
-    if (isHls) {
-      renderPosterFallback(t(curLoc, 'vc.hlsPreviewNote'));
-    } else {
+    // Chrome/Edge 142+ natively play HLS (.m3u8) inside <video>; older browsers or CORS-restricted streams
+    // gracefully fall back to the matched poster card on video error.
+    {
       const vid = document.createElement('video');
       vid.src = cur.url;
-      if (!isDash && cur.previewUrl) vid.poster = cur.previewUrl;
+      if (!isDash && resolvedPoster) vid.poster = resolvedPoster;
       vid.controls = true;
       vid.playsInline = true;
       vid.muted = Boolean(isDash && !cur.audioUrl);
@@ -461,16 +519,30 @@ export function openVideoConfirmModal(
 
       vid.addEventListener('loadedmetadata', () => {
         if (modalClosed || activeVideoEl !== vid) return;
-        if (vid.videoWidth === 0 && vid.videoHeight === 0) {
+        if (vid.videoWidth === 0 && vid.videoHeight === 0 && !isHls) {
           // Audio-only container detected by browser: switch to clean audio card
           renderAudioOnlyFallback(cur.url);
           return;
         }
-        directMetaMap.set(cur.url, {
-          width: vid.videoWidth || undefined,
-          height: vid.videoHeight || undefined,
-          durationSec: Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : undefined,
-        });
+        const dur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : undefined;
+        if (isHls) {
+          const prev = hlsMetaMap.get(cur.url);
+          hlsMetaMap.set(cur.url, {
+            url: cur.url,
+            isMaster: prev?.isMaster ?? false,
+            isLive: prev?.isLive ?? false,
+            ...prev,
+            width: prev?.width || vid.videoWidth || undefined,
+            height: prev?.height || vid.videoHeight || undefined,
+            durationSec: prev?.durationSec || dur,
+          });
+        } else {
+          directMetaMap.set(cur.url, {
+            width: vid.videoWidth || undefined,
+            height: vid.videoHeight || undefined,
+            durationSec: dur,
+          });
+        }
         const switched = recomputeBestMatch();
         if (switched) {
           renderActiveStream();
@@ -482,18 +554,24 @@ export function openVideoConfirmModal(
       vid.addEventListener('error', () => {
         if (modalClosed || activeVideoEl !== vid) return;
         renderPosterFallback(
-          isDash ? t(curLoc, 'vc.dashPreviewNote') : t(curLoc, 'lightbox.noPreview'),
+          isHls
+            ? t(curLoc, 'vc.hlsPreviewNote')
+            : isDash
+              ? t(curLoc, 'vc.dashPreviewNote')
+              : t(curLoc, 'lightbox.noPreview'),
         );
       });
       activeVideoEl = vid;
       stage.appendChild(vid);
 
-      if (isDash) {
+      if (isDash || isHls) {
         const note = document.createElement('div');
         note.className = 'savu-vc-stage-note';
-        note.textContent = cur.audioUrl
-          ? t(curLoc, 'vc.dashPairedBadge')
-          : t(curLoc, 'vc.dashVideoOnlyBadge');
+        note.textContent = isHls
+          ? t(curLoc, 'vc.hlsPreviewNote')
+          : cur.audioUrl
+            ? t(curLoc, 'vc.dashPairedBadge')
+            : t(curLoc, 'vc.dashVideoOnlyBadge');
         stage.appendChild(note);
       }
     }

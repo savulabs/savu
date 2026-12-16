@@ -271,6 +271,17 @@ export default function App() {
   );
 
   useEffect(() => {
+    const tabId = activeTabIdRef.current;
+    if (tabId === null) return;
+    chrome.runtime
+      .sendMessage({
+        type: 'SAVU_SYNC_TAB_BADGE_COUNT',
+        payload: { tabId, count: candidates.length },
+      })
+      .catch(() => {});
+  }, [candidates.length]);
+
+  useEffect(() => {
     hydrate();
     scanActiveTab(undefined, 'replace');
     chrome.runtime

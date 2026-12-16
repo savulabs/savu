@@ -1125,6 +1125,75 @@ export const SHADOW_STYLES = `
   .savu-toast.visible { display: flex; }
   .savu-toast-undo { color: #8de3bd; text-decoration: underline; font-weight: 600; }
 
+  /* Non-blocking Passive Upload-Intercept Suggestion Card */
+  .savu-upload-prompt {
+    position: fixed;
+    right: 16px;
+    bottom: 64px;
+    z-index: 2147483645;
+    width: min(328px, calc(100vw - 32px));
+    background: #ffffff;
+    color: #17251f;
+    border: 1px solid #b7d6c6;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(16, 36, 28, 0.22);
+    padding: 12px 14px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    animation: savu-dock-in 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .savu-upload-prompt.visible { display: flex; }
+  .savu-upload-prompt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .savu-upload-prompt-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #17251f;
+  }
+  .savu-upload-prompt-close {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: inline-grid;
+    place-items: center;
+    color: #5e7368;
+    font-size: 14px;
+  }
+  .savu-upload-prompt-close:hover { background: #eef4f1; color: #17251f; }
+  .savu-upload-prompt-desc {
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #4d5e56;
+  }
+  .savu-upload-prompt-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+  .savu-upload-prompt-actions .savu-btn {
+    padding: 5px 10px;
+    font-size: 11.5px;
+    border-radius: 7px;
+  }
+  .savu-upload-prompt-dismiss {
+    margin-left: auto;
+    font-size: 11px;
+    color: #6b7f75;
+    padding: 4px 6px;
+    border-radius: 6px;
+  }
+  .savu-upload-prompt-dismiss:hover { background: #f2f7f4; color: #17251f; }
+
   /* Bottom-Right Floating Quick-Shot Pill (matches sleek white image-hover pill & menu) */
   .savu-float-shot {
     position: fixed;

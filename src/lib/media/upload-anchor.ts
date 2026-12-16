@@ -7,7 +7,7 @@ export interface UploadAnchorMatch {
 
 function isReasonableAnchor(el: HTMLElement): boolean {
   const rect = el.getBoundingClientRect();
-  if (rect.width < 24 || rect.height < 20) return false;
+  if (rect.width < 16 || rect.height < 14) return false;
   if (rect.width > window.innerWidth * 0.75 && rect.height > window.innerHeight * 0.65) {
     return false; // Avoid attaching to full-page containers
   }
@@ -19,8 +19,8 @@ function isReasonableAnchor(el: HTMLElement): boolean {
 }
 
 /**
- * 4-tier heuristic (inspired by Bitwarden / react-dropzone / AntD / Element Plus)
- * to locate the real visible clickable/dropzone anchor for a (usually hidden) <input type="file">.
+ * Strict 4-tier structural heuristic (zero fragile copy/text matching):
+ * locates the unambiguous visible clickable/dropzone anchor 1:1 bound to an <input type="file">.
  */
 export function resolveUploadVisualAnchor(input: HTMLInputElement): HTMLElement | null {
   if (input.disabled) return null;
@@ -44,29 +44,31 @@ export function resolveUploadVisualAnchor(input: HTMLInputElement): HTMLElement 
     return input;
   }
 
-  // Tier 3: Climb up to 3 ancestors for mainstream UI framework upload containers
+  // Tier 3: Climb up to 4 ancestors for dedicated single-input upload containers
   let parent = input.parentElement;
-  for (let depth = 0; depth < 3 && parent; depth++, parent = parent.parentElement) {
+  for (let depth = 0; depth < 4 && parent && parent !== document.body; depth++, parent = parent.parentElement) {
     if (!isReasonableAnchor(parent)) continue;
+    if (parent.querySelectorAll('input[type="file"]').length !== 1) break;
     const style = window.getComputedStyle(parent);
     const cls = (parent.className || '').toString().toLowerCase();
     const role = (parent.getAttribute('role') || '').toLowerCase();
     const looksInteractive =
       parent.tagName === 'BUTTON' ||
+      parent.tagName === 'FILE-ATTACHMENT' ||
       role === 'button' ||
       style.cursor === 'pointer' ||
-      /upload|dropzone|uploader|file-select|attach/.test(cls);
+      /upload|dropzone|uploader|file-select|attach|drag-and-drop/.test(cls);
     if (looksInteractive) {
       return parent;
     }
   }
 
-  // Tier 4: Adjacent sibling trigger button when container holds a single file input
+  // Tier 4: Dedicated single-button wrapper directly holding this single file input
   const container = input.parentElement;
   if (container && container.querySelectorAll('input[type="file"]').length === 1) {
-    const siblingBtn = container.querySelector<HTMLElement>('button, [role="button"], a');
-    if (siblingBtn && isReasonableAnchor(siblingBtn)) {
-      return siblingBtn;
+    const buttons = container.querySelectorAll<HTMLElement>('button, [role="button"]');
+    if (buttons.length === 1 && isReasonableAnchor(buttons[0])) {
+      return buttons[0];
     }
   }
 
@@ -79,6 +81,8 @@ export function resolveUploadVisualAnchor(input: HTMLInputElement): HTMLElement 
 export function findUploadMatchForTarget(target: EventTarget | null): UploadAnchorMatch | null {
   if (!(target instanceof Element)) return null;
   const inputs = document.querySelectorAll<HTMLInputElement>('input[type="file"]:not([disabled])');
+  if (inputs.length === 0) return null;
+
   for (const input of inputs) {
     const anchor = resolveUploadVisualAnchor(input);
     if (anchor && (anchor === target || anchor.contains(target))) {

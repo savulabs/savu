@@ -42,6 +42,8 @@ export const DEFAULT_SETTINGS: SavuSettings = {
   disabledPages: [],
   uploadInterceptHosts: [],
   uploadInterceptPages: [],
+  uploadPromptDismissedHosts: [],
+  uploadPromptStats: {},
 };
 
 export async function getStorages(): Promise<StorageProfile[]> {

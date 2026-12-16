@@ -1,3 +1,4 @@
+import { normalizeMediaUrl } from '../lib/filename';
 import { tr } from '../lib/i18n';
 import { getSniffedCandidatesForTab } from '../lib/media/media-sniffer';
 import type { SaveProgressInfo } from '../lib/types';
@@ -7,6 +8,8 @@ let activeTasks = 0;
 export const activeProgress = new Map<string, SaveProgressInfo>();
 export const progressOriginTab = new Map<string, number>();
 export const tabDomCounts = new Map<number, number>();
+export const tabDomMediaUrls = new Map<number, Set<string>>();
+export const tabSidepanelCountOverride = new Map<number, number>();
 export const verifiedContentTabs = new Set<number>();
 
 const taskAbortControllers = new Map<string, AbortController>();
@@ -109,9 +112,24 @@ export function decrementActiveTasks(errorFlash = false): void {
 
 export function refreshTabResourceBadge(tabId: number): void {
   if (activeTasks > 0) return;
-  const domCount = tabDomCounts.get(tabId) ?? 0;
-  const sniffCount = getSniffedCandidatesForTab(tabId).length;
-  const total = domCount + sniffCount;
+  let total: number;
+  if (tabSidepanelCountOverride.has(tabId)) {
+    total = tabSidepanelCountOverride.get(tabId) ?? 0;
+  } else {
+    const domCount = tabDomCounts.get(tabId) ?? 0;
+    const domUrls = tabDomMediaUrls.get(tabId);
+    const sniffed = getSniffedCandidatesForTab(tabId);
+    let uniqueSniffCount = 0;
+    const seenSniff = new Set<string>();
+    for (const c of sniffed) {
+      const key = normalizeMediaUrl(c.url);
+      if (seenSniff.has(key)) continue;
+      seenSniff.add(key);
+      if (domUrls && domUrls.has(key)) continue;
+      uniqueSniffCount++;
+    }
+    total = domCount + uniqueSniffCount;
+  }
   const text = total <= 0 ? '' : total > 99 ? '99+' : String(total);
   chrome.action.setBadgeBackgroundColor({ tabId, color: '#176249' }).catch(() => {});
   chrome.action.setBadgeText({ tabId, text }).catch(() => {});

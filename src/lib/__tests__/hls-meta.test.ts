@@ -42,6 +42,7 @@ describe('hls-meta manifest parser', () => {
     expect(meta.bandwidthKbps).toBe(4800);
     expect(meta.variantCount).toBe(2);
     expect(meta.hasSubtitles).toBe(true);
+    expect(meta.probeVariantUrl).toBe('https://video.twimg.com/ext_tw_video/123/pu/pl/480p.m3u8');
   });
 
   it('detects live playlists without #EXT-X-ENDLIST and formats durations cleanly', () => {

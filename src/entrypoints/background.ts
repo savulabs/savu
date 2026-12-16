@@ -18,6 +18,8 @@ import {
   emitProgress,
   refreshTabResourceBadge,
   tabDomCounts,
+  tabDomMediaUrls,
+  tabSidepanelCountOverride,
   verifiedContentTabs,
 } from '../background/progress';
 import { handleSaveMedia } from '../background/save-media';
@@ -80,6 +82,8 @@ export default defineBackground(() => {
 
   chrome.tabs.onRemoved.addListener((tabId) => {
     tabDomCounts.delete(tabId);
+    tabDomMediaUrls.delete(tabId);
+    tabSidepanelCountOverride.delete(tabId);
     verifiedContentTabs.delete(tabId);
   });
   chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
@@ -88,6 +92,8 @@ export default defineBackground(() => {
     }
     if (changeInfo.url) {
       tabDomCounts.delete(tabId);
+      tabDomMediaUrls.delete(tabId);
+      tabSidepanelCountOverride.delete(tabId);
       refreshTabResourceBadge(tabId);
     }
   });
@@ -517,7 +523,30 @@ export default defineBackground(() => {
                   if (res?.ok) {
                     const text = await res.text();
                     if (text.includes('#EXTM3U')) {
-                      results[u] = parseHlsManifestMeta(text, res.url || u);
+                      const meta = parseHlsManifestMeta(text, res.url || u);
+                      // For Master playlists, fetch one lightweight sub-playlist to obtain exact duration & segment count
+                      if (meta.isMaster && meta.probeVariantUrl && !meta.durationSec) {
+                        let subRes = await fetch(meta.probeVariantUrl, {
+                          credentials: 'omit',
+                          signal: ctrl.signal,
+                        }).catch(() => null);
+                        if (!subRes || subRes.status === 401 || subRes.status === 403) {
+                          subRes = await fetch(meta.probeVariantUrl, {
+                            credentials: 'include',
+                            signal: ctrl.signal,
+                          }).catch(() => null);
+                        }
+                        if (subRes?.ok) {
+                          const subText = await subRes.text();
+                          if (subText.includes('#EXTM3U')) {
+                            const subMeta = parseHlsManifestMeta(subText, subRes.url || meta.probeVariantUrl);
+                            if (subMeta.durationSec) meta.durationSec = subMeta.durationSec;
+                            if (subMeta.segmentCount) meta.segmentCount = subMeta.segmentCount;
+                            if (subMeta.isLive) meta.isLive = true;
+                          }
+                        }
+                      }
+                      results[u] = meta;
                     }
                   }
                 } catch {
@@ -537,12 +566,23 @@ export default defineBackground(() => {
             const prevCount = tabDomCounts.get(tabId) ?? 0;
             const nextCount = Math.max(0, Number(msg.payload?.domCount) || 0);
             tabDomCounts.set(tabId, nextCount);
+            if (Array.isArray(msg.payload?.domMediaUrls)) {
+              tabDomMediaUrls.set(tabId, new Set(msg.payload.domMediaUrls));
+            }
             refreshTabResourceBadge(tabId);
             if (nextCount > prevCount) {
               chrome.runtime
                 .sendMessage({ type: 'SAVU_TAB_MEDIA_UPDATED', payload: { tabId } })
                 .catch(() => {});
             }
+          }
+          return { ok: true };
+        }
+        case 'SAVU_SYNC_TAB_BADGE_COUNT': {
+          const tabId = msg.payload?.tabId;
+          if (typeof tabId === 'number') {
+            tabSidepanelCountOverride.set(tabId, Math.max(0, Number(msg.payload.count) || 0));
+            refreshTabResourceBadge(tabId);
           }
           return { ok: true };
         }

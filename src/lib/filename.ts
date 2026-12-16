@@ -135,3 +135,35 @@ export function formatDateKey(ts: number): string {
   const d = new Date(ts);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+
+const IGNORED_REMOTE_NAMES = new Set([
+  '.ds_store',
+  'thumbs.db',
+  'desktop.ini',
+  '#recycle',
+  '@eadir',
+  '.trashes',
+  '.spotlight-v100',
+  '.fseventsd',
+  '.temporaryitems',
+  '$recycle.bin',
+  'system volume information',
+]);
+
+/** Hide OS / NAS internal metadata & recycle bin entries from user-facing remote browsers */
+export function isIgnoredRemoteEntry(name: string): boolean {
+  const trimmed = (name || '').trim();
+  if (!trimmed) return true;
+  const lower = trimmed.toLowerCase();
+  if (IGNORED_REMOTE_NAMES.has(lower)) return true;
+  if (trimmed.startsWith('._')) return true;
+  return false;
+}
+
+/** Check whether a remote file entry is a browser-renderable image suitable for thumbnail preview */
+export function isPreviewableImageFile(name: string, contentType?: string): boolean {
+  if (contentType && /^image\/(png|jpeg|jpg|webp|gif|avif|bmp|svg\+xml)$/i.test(contentType)) {
+    return true;
+  }
+  return /\.(png|jpe?g|webp|gif|avif|bmp|svg)$/i.test(name || '');
+}

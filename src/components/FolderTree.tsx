@@ -14,15 +14,132 @@ import {
   FolderOpen,
   FolderPlus,
   GripVertical,
+  Image as ImageIcon,
   Loader2,
   RefreshCw,
   Search,
   Upload,
   X,
 } from 'lucide-react';
-import { formatBytes } from '../lib/filename';
+import { formatBytes, isIgnoredRemoteEntry, isPreviewableImageFile } from '../lib/filename';
 import { t } from '../lib/i18n';
 import type { ResolvedLocale, WebDavEntry } from '../lib/types';
+
+const THUMB_MAX_BYTES = 4 * 1024 * 1024;
+const THUMB_CACHE_LIMIT = 80;
+const remoteThumbCache = new Map<string, string>();
+let activeThumbLoads = 0;
+const thumbQueue: Array<() => void> = [];
+
+function runThumbTask<T>(fn: () => Promise<T>): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const start = () => {
+      activeThumbLoads++;
+      fn()
+        .then(resolve, reject)
+        .finally(() => {
+          activeThumbLoads = Math.max(0, activeThumbLoads - 1);
+          const next = thumbQueue.shift();
+          if (next) next();
+        });
+    };
+    if (activeThumbLoads < 3) start();
+    else thumbQueue.push(start);
+  });
+}
+
+function RemoteImageThumb({
+  storageId,
+  path,
+  name,
+  size,
+}: {
+  storageId?: string;
+  path: string;
+  name: string;
+  size?: number;
+}) {
+  const cacheKey = storageId ? `${storageId}::${path}` : '';
+  const [src, setSrc] = useState<string | null>(() =>
+    cacheKey ? remoteThumbCache.get(cacheKey) ?? null : null,
+  );
+  const [failed, setFailed] = useState(false);
+  const hostRef = useRef<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    if (!storageId || !cacheKey || src || failed) return;
+    if (size !== undefined && size > THUMB_MAX_BYTES) return;
+    const el = hostRef.current;
+    if (!el) return;
+
+    let cancelled = false;
+    const loadThumb = () => {
+      const cached = remoteThumbCache.get(cacheKey);
+      if (cached) {
+        if (!cancelled) setSrc(cached);
+        return;
+      }
+      runThumbTask(async () => {
+        if (cancelled) return;
+        const res = await chrome.runtime
+          .sendMessage({
+            type: 'SAVU_WEBDAV_READ_FILE',
+            payload: { storageId, path },
+          })
+          .catch(() => null);
+        if (cancelled) return;
+        if (res?.ok && res.base64) {
+          const dataUrl = `data:${res.mime || 'image/png'};base64,${res.base64}`;
+          if (remoteThumbCache.size >= THUMB_CACHE_LIMIT) {
+            const firstKey = remoteThumbCache.keys().next().value;
+            if (firstKey) remoteThumbCache.delete(firstKey);
+          }
+          remoteThumbCache.set(cacheKey, dataUrl);
+          setSrc(dataUrl);
+        } else {
+          setFailed(true);
+        }
+      }).catch(() => {
+        if (!cancelled) setFailed(true);
+      });
+    };
+
+    if (typeof IntersectionObserver === 'undefined') {
+      loadThumb();
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          obs.disconnect();
+          loadThumb();
+        }
+      },
+      { rootMargin: '80px' },
+    );
+    obs.observe(el);
+    return () => {
+      cancelled = true;
+      obs.disconnect();
+    };
+  }, [storageId, cacheKey, path, size, src, failed]);
+
+  return (
+    <span
+      ref={hostRef}
+      className="grid h-6 w-6 flex-none place-items-center overflow-hidden rounded border border-[#d5e2db] bg-[#eef5f1]"
+    >
+      {src ? (
+        <img src={src} alt={name} className="h-full w-full object-cover" draggable={false} />
+      ) : (
+        <ImageIcon className="h-3.5 w-3.5 text-[#176249]/70" />
+      )}
+    </span>
+  );
+}
 
 export interface FolderTreeSource {
   storageId?: string;
@@ -120,16 +237,28 @@ function FolderTreeInner({
     async (dirPath: string): Promise<Array<{ id: string; data: FolderNodeData }>> => {
       const cleanDir = normalizePath(dirPath);
       const src = sourceRef.current;
-      const res = await chrome.runtime.sendMessage({
-        type: 'SAVU_WEBDAV_LIST',
-        payload: {
-          storageId: src.storageId,
-          baseUrl: src.baseUrl,
-          username: src.username,
-          password: src.password,
-          dir: cleanDir,
-        },
-      });
+      let res: { ok?: boolean; entries?: WebDavEntry[]; error?: string } | undefined;
+      try {
+        res = await chrome.runtime.sendMessage({
+          type: 'SAVU_WEBDAV_LIST',
+          payload: {
+            storageId: src.storageId,
+            baseUrl: src.baseUrl,
+            username: src.username,
+            password: src.password,
+            dir: cleanDir,
+          },
+        });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : t(locale, 'rt.webdavTestDisconnected');
+        if (cleanDir === '/') {
+          setLoadError(msg);
+          setRootLoaded(true);
+        } else {
+          onNotify?.(msg);
+        }
+        return [];
+      }
       if (!res?.ok) {
         const msg = res?.error || t(locale, 'common.unknownError');
         if (cleanDir === '/') {
@@ -144,7 +273,9 @@ function FolderTreeInner({
         setLoadError(null);
         setRootLoaded(true);
       }
-      const entries = (res.entries || []) as WebDavEntry[];
+      const entries = ((res.entries || []) as WebDavEntry[]).filter(
+        (e) => !isIgnoredRemoteEntry(e.name),
+      );
       const filtered = mode === 'folders' ? entries.filter((e) => e.isDir) : entries;
       if (cleanDir === '/') {
         setRootEmpty(filtered.length === 0);
@@ -685,6 +816,16 @@ function FolderTreeInner({
                     ) : (
                       <Folder className="h-4 w-4 flex-none text-[#176249]" />
                     )
+                  ) : fileEntry &&
+                    mode === 'files' &&
+                    source.storageId &&
+                    isPreviewableImageFile(fileEntry.name, fileEntry.contentType) ? (
+                    <RemoteImageThumb
+                      storageId={source.storageId}
+                      path={fileEntry.path}
+                      name={fileEntry.name}
+                      size={fileEntry.size}
+                    />
                   ) : (
                     <FileIcon className="h-3.5 w-3.5 flex-none text-[#5f746a]" />
                   )}
