@@ -16,6 +16,7 @@ const landingEntries = [
   'styles.css',
   'app.js',
   'logo.svg',
+  'og-image.png',
   'assets',
   'locales',
   'videos',

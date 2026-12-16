@@ -11,7 +11,16 @@ export default defineConfig({
   appearance: 'dark',
   lastUpdated: false,
   markdown: { image: { lazyLoading: true } },
-  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/docs/logo.svg' }]],
+  head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/docs/logo.svg' }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:site_name', content: 'Savu Docs' }],
+    ['meta', { property: 'og:image', content: 'https://savu.top/og-image.png' }],
+    ['meta', { property: 'og:image:width', content: '1280' }],
+    ['meta', { property: 'og:image:height', content: '640' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ['meta', { name: 'twitter:image', content: 'https://savu.top/og-image.png' }],
+  ],
 
   themeConfig: {
     logo: '/logo.svg',
