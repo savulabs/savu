@@ -14,9 +14,9 @@
 
 <p align="center">
   <a href="https://savu.top/">公式サイト</a> ·
+  <a href="https://savu.top/#video">紹介動画</a> ·
   <a href="https://savu.top/docs/ja/">ドキュメント</a> ·
-  <a href="https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc">Chrome ウェブストア</a> ·
-  <a href="https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh">Edge アドオン</a> ·
+  <a href="https://savu.top/downloads/savu-latest.zip">直接 ZIP ダウンロード</a> ·
   <a href="https://github.com/savulabs/savu/releases/latest">GitHub Releases</a>
 </p>
 
@@ -93,12 +93,12 @@ https://github.com/user-attachments/assets/c16f9923-eef9-4ad0-8b41-2fac1d0907e3
 
 ## インストール
 
-- **Chrome ウェブストア（推奨）**：[Chrome ウェブストアからインストール](https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc)
-- **Microsoft Edge アドオン（推奨）**：[Edge アドオンからインストール](https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh)
+- **Chrome ウェブストア**：*審査中*
+- **Microsoft Edge アドオン**：*審査中*
 
-### GitHub ZIP の手動読み込み
+### 直接 ZIP の手動読み込み（今すぐ利用可能）
 
-1. [GitHub Releases](https://github.com/savulabs/savu/releases/latest) から最新の **`savu-v*.zip`** をダウンロードします。
+1. [savu.top から `savu-latest.zip` を直接ダウンロード](https://savu.top/downloads/savu-latest.zip)するか、[GitHub Releases](https://github.com/savulabs/savu/releases/latest) から最新の **`savu-v*.zip`** をダウンロードします。
 2. 任意の固定フォルダに解凍します。
 3. `chrome://extensions`（または `edge://extensions`）を開き、**デベロッパーモード**を有効にして **「パッケージ化されていない拡張機能を読み込む」** から解凍先フォルダを選択します。
 

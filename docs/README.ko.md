@@ -14,9 +14,9 @@
 
 <p align="center">
   <a href="https://savu.top/">공식 웹사이트</a> ·
+  <a href="https://savu.top/#video">소개 영상</a> ·
   <a href="https://savu.top/docs/ko/">사용 문서</a> ·
-  <a href="https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc">Chrome 웹 스토어</a> ·
-  <a href="https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh">Edge 추가 기능</a> ·
+  <a href="https://savu.top/downloads/savu-latest.zip">직접 ZIP 다운로드</a> ·
   <a href="https://github.com/savulabs/savu/releases/latest">GitHub Releases</a>
 </p>
 
@@ -93,12 +93,12 @@ NAS나 클라우드 파일을 로컬에 다시 내려받아 업로드할 필요�
 
 ## 빠른 설치
 
-- **Chrome 웹 스토어 (권장)**: [Chrome 웹 스토어에서 설치](https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc)
-- **Microsoft Edge 추가 기능 (권장)**: [Microsoft Edge 추가 기능에서 설치](https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh)
+- **Chrome 웹 스토어**: *심사 중*
+- **Microsoft Edge 추가 기능**: *심사 중*
 
-### GitHub ZIP 수동 설치
+### 직접 ZIP 수동 설치 (바로 사용 가능)
 
-1. [GitHub Releases](https://github.com/savulabs/savu/releases/latest)에서 최신 **`savu-v*.zip`** 파일을 다운로드합니다.
+1. [savu.top에서 `savu-latest.zip` 직접 다운로드](https://savu.top/downloads/savu-latest.zip)하거나 [GitHub Releases](https://github.com/savulabs/savu/releases/latest)에서 최신 **`savu-v*.zip`** 파일을 다운로드합니다.
 2. 컴퓨터의 고정 폴더에 압축을 풉니다.
 3. `chrome://extensions`(또는 `edge://extensions`)를 열고 **개발자 모드**를 켠 뒤, **압축해제된 확장 프로그램을 로드합니다**를 눌러 폴더를 선택하세요.
 

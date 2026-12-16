@@ -14,10 +14,10 @@
 
 <p align="center">
   <a href="https://savu.top/">官方網站</a> ·
+  <a href="https://savu.top/#video">產品宣傳片</a> ·
   <a href="https://savu.top/docs/zh-tw/">使用文件</a> ·
-  <a href="https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc">Chrome 商店</a> ·
-  <a href="https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh">Edge 商店</a> ·
-  <a href="https://github.com/savulabs/savu/releases/latest">GitHub 離線包</a>
+  <a href="https://savu.top/downloads/savu-latest.zip">官網直連離線包</a> ·
+  <a href="https://github.com/savulabs/savu/releases/latest">GitHub Releases</a>
 </p>
 
 <p align="center">
@@ -93,12 +93,12 @@ https://github.com/user-attachments/assets/790d1dce-8ea5-4ebc-b093-4b483725223f
 
 ## 快速安裝
 
-- **Chrome 線上應用程式商店（推薦）**：前往 [Chrome 商店一鍵安裝](https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc)
-- **Microsoft Edge 商店（推薦）**：前往 [Edge 商店一鍵安裝](https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh)
+- **Chrome 線上應用程式商店**：*審核中*
+- **Microsoft Edge 商店**：*審核中*
 
-### 手動載入離線 ZIP 安裝包
+### 直接載入離線 ZIP 安裝包（立即可用）
 
-1. 前往 [GitHub Releases](https://github.com/savulabs/savu/releases/latest) 下載最新的 **`savu-v*.zip`** 安裝檔。
+1. 直接下載 [官網直連安裝包 `savu-latest.zip`](https://savu.top/downloads/savu-latest.zip)，或前往 [GitHub Releases](https://github.com/savulabs/savu/releases/latest) 下載最新的 **`savu-v*.zip`** 安裝檔。
 2. 解壓縮至本機固定資料夾。
 3. 開啟 `chrome://extensions`（或 `edge://extensions`），啟用右上角 **開發人員模式**，點擊 **載入未封裝項目** 並選取解壓後的資料夾即可。
 

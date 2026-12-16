@@ -16,9 +16,8 @@
   <a href="https://savu.top/">Website</a> ·
   <a href="https://savu.top/#video">Promo Video</a> ·
   <a href="https://savu.top/docs/en/">Documentation</a> ·
-  <a href="https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc">Chrome Web Store</a> ·
-  <a href="https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh">Edge Add-ons</a> ·
-  <a href="https://savu.top/downloads/savu-latest.zip">Direct ZIP</a>
+  <a href="https://savu.top/downloads/savu-latest.zip">Direct ZIP</a> ·
+  <a href="https://github.com/savulabs/savu/releases/latest">GitHub Releases</a>
 </p>
 
 <p align="center">
@@ -94,12 +93,12 @@ Manage Local Computer, multiple Private NAS devices, and Cloud Drives simultaneo
 
 ## Installation
 
-- **Chrome Web Store (Recommended)**: Install directly from [Chrome Web Store](https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc)
-- **Microsoft Edge Add-ons (Recommended)**: Install directly from [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh)
+- **Chrome Web Store**: *Under Review*
+- **Microsoft Edge Add-ons**: *Under Review*
 
-### Manual ZIP Install
+### Direct ZIP Install (Available Now)
 
-1. Download the latest **`savu-v*.zip`** from [GitHub Releases](https://github.com/savulabs/savu/releases/latest).
+1. Download **`savu-latest.zip`** directly from [savu.top](https://savu.top/downloads/savu-latest.zip) (or grab **`savu-v*.zip`** from [GitHub Releases](https://github.com/savulabs/savu/releases/latest)).
 2. Unzip it to a permanent folder on your computer.
 3. Open `chrome://extensions` (or `edge://extensions`), enable **Developer mode**, click **Load unpacked**, and select the unzipped folder.
 

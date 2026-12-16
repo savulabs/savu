@@ -14,9 +14,9 @@
 
 <p align="center">
   <a href="https://savu.top/">Webseite</a> ·
+  <a href="https://savu.top/#video">Produktvideo</a> ·
   <a href="https://savu.top/docs/de/">Dokumentation</a> ·
-  <a href="https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc">Chrome Web Store</a> ·
-  <a href="https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh">Edge Add-ons</a> ·
+  <a href="https://savu.top/downloads/savu-latest.zip">Direkt-ZIP</a> ·
   <a href="https://github.com/savulabs/savu/releases/latest">GitHub Releases</a>
 </p>
 
@@ -93,12 +93,12 @@ Verwalte lokalen Speicher, mehrere private NAS-Geräte und Cloud-Konten zentral 
 
 ## Installation
 
-- **Chrome Web Store (Empfohlen)**: Direkt im [Chrome Web Store](https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc) installieren
-- **Microsoft Edge Add-ons (Empfohlen)**: Direkt bei [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh) installieren
+- **Chrome Web Store**: *In Prüfung*
+- **Microsoft Edge Add-ons**: *In Prüfung*
 
-### Manuelle ZIP-Installation
+### Direkte ZIP-Installation (Sofort verfügbar)
 
-1. Lade die neueste **`savu-v*.zip`** unter [GitHub Releases](https://github.com/savulabs/savu/releases/latest) herunter.
+1. Lade **`savu-latest.zip`** direkt von [savu.top](https://savu.top/downloads/savu-latest.zip) herunter (oder **`savu-v*.zip`** unter [GitHub Releases](https://github.com/savulabs/savu/releases/latest)).
 2. Entpacke das Archiv in einen dauerhaften Ordner.
 3. Öffne `chrome://extensions` (oder `edge://extensions`), aktiviere den **Entwicklermodus**, klicke auf **Entpackte Erweiterung laden** und wähle den entpackten Ordner aus.
 

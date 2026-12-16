@@ -16,9 +16,8 @@
   <a href="https://savu.top/">官方网站</a> ·
   <a href="https://savu.top/#video">产品宣传片</a> ·
   <a href="https://savu.top/docs/">使用文档</a> ·
-  <a href="https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc">Chrome 应用商店</a> ·
-  <a href="https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh">Edge 商店</a> ·
-  <a href="https://savu.top/downloads/savu-latest.zip">官网高速离线包</a>
+  <a href="https://savu.top/downloads/savu-latest.zip">官网高速离线包</a> ·
+  <a href="https://github.com/savulabs/savu/releases/latest">GitHub Releases</a>
 </p>
 
 <p align="center">
@@ -94,12 +93,12 @@ https://github.com/user-attachments/assets/790d1dce-8ea5-4ebc-b093-4b483725223f
 
 ## 快速安装
 
-- **Chrome 应用商店（推荐）**：前往 [Chrome 应用商店一键安装](https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc)
-- **Microsoft Edge 商店（推荐）**：前往 [Microsoft Edge 商店一键安装](https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh)
+- **Chrome 应用商店**：*审核中*
+- **Microsoft Edge 商店**：*审核中*
 
-### 手动加载离线 ZIP 安装包
+### 直接加载离线 ZIP 安装包（立即可用）
 
-1. 前往 [GitHub Releases](https://github.com/savulabs/savu/releases/latest) 下载最新的 **`savu-v*.zip`** 安装包。
+1. 直接下载 [官网高速离线包 `savu-latest.zip`](https://savu.top/downloads/savu-latest.zip)（无需访问 GitHub），或前往 [GitHub Releases](https://github.com/savulabs/savu/releases/latest) 下载最新的 **`savu-v*.zip`** 安装包。
 2. 解压到本地固定文件夹。
 3. 打开 `chrome://extensions`（或 `edge://extensions`），开启右上角 **开发者模式**，点击 **加载已解压的扩展程序** 并选中解压目录即可。
 
