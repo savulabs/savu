@@ -12,34 +12,73 @@ const LOCALE_LABELS = {
 const SUPPORTED_LANGS = Object.keys(LOCALE_LABELS);
 const HERO_PROGRESS_PCTS = [34, 68, 84, 95, 100];
 
+const LOCALE_PATHS = {
+  en: '/',
+  'zh-CN': '/zh/',
+  'zh-TW': '/zh-tw/',
+  ja: '/ja/',
+  ko: '/ko/',
+  de: '/de/',
+};
+
 function normalizeSavedLang(raw) {
   if (!raw) return null;
-  if (raw === 'zh') return 'zh-CN';
-  if (SUPPORTED_LANGS.includes(raw)) return raw;
+  const clean = String(raw).trim().toLowerCase().replace(/_/g, '-');
+  if (clean === 'zh' || clean === 'zh-cn' || clean === 'zh-hans' || clean === 'zh-sg') return 'zh-CN';
+  if (clean === 'zh-tw' || clean === 'zh-hk' || clean === 'zh-mo' || clean === 'zh-hant') return 'zh-TW';
+  if (clean === 'en' || clean.startsWith('en-')) return 'en';
+  if (clean === 'ja' || clean.startsWith('ja-')) return 'ja';
+  if (clean === 'ko' || clean.startsWith('ko-')) return 'ko';
+  if (clean === 'de' || clean.startsWith('de-')) return 'de';
   return null;
 }
 
+function detectBrowserLang() {
+  const candidates = [];
+  if (Array.isArray(navigator.languages) && navigator.languages.length > 0) {
+    candidates.push(...navigator.languages);
+  }
+  if (navigator.language) {
+    candidates.push(navigator.language);
+  }
+  for (const raw of candidates) {
+    const nav = String(raw || '').trim().toLowerCase().replace(/_/g, '-');
+    if (!nav) continue;
+    if (/^zh-(tw|hk|mo|hant)\b/.test(nav)) return 'zh-TW';
+    if (/^zh\b/.test(nav)) return 'zh-CN';
+    if (/^ja\b/.test(nav)) return 'ja';
+    if (/^ko\b/.test(nav)) return 'ko';
+    if (/^de\b/.test(nav)) return 'de';
+    if (/^en\b/.test(nav)) return 'en';
+  }
+  return 'en';
+}
+
 function detectInitialLang() {
+  // Static prerendered locale route (/zh/, /zh-tw/, /ja/, /ko/, /de/) always takes precedence
+  const staticLang = normalizeSavedLang(document.documentElement.dataset.staticLang);
+  if (staticLang && staticLang !== 'en') return staticLang;
+
   try {
-    const urlLang = new URLSearchParams(window.location.search).get('lang');
-    const normalizedUrl = normalizeSavedLang(urlLang);
-    if (normalizedUrl) return normalizedUrl;
+    const urlLang = normalizeSavedLang(new URLSearchParams(window.location.search).get('lang'));
+    if (urlLang) return urlLang;
   } catch {
     // ignore URL parsing issues
   }
+  if (staticLang) return staticLang;
   try {
     const saved = normalizeSavedLang(localStorage.getItem('savu_lang'));
     if (saved) return saved;
   } catch {
     // ignore storage access errors
   }
-  const nav = (navigator.language || '').trim().toLowerCase().replace(/_/g, '-');
-  if (/^zh-(tw|hk|mo|hant)\b/.test(nav)) return 'zh-TW';
-  if (/^zh\b/.test(nav)) return 'zh-CN';
-  if (/^ja\b/.test(nav)) return 'ja';
-  if (/^ko\b/.test(nav)) return 'ko';
-  if (/^de\b/.test(nav)) return 'de';
-  return 'en';
+  return detectBrowserLang();
+}
+
+function normalizeRootHref(href) {
+  if (!href) return href;
+  if (href.startsWith('./')) return `/${href.slice(2)}`;
+  return href;
 }
 
 function getLocalePack(code) {
@@ -210,7 +249,7 @@ const SITE_ICONS = {
 
 function getTutorialImgUrl(file) {
   const subdir = TUTORIAL_IMG_SUBDIR[lang] ?? 'en/';
-  return `./docs/images/tutorial/${subdir}${file}`;
+  return `/docs/images/tutorial/${subdir}${file}`;
 }
 
 function reorderBrandWalls() {
@@ -296,7 +335,7 @@ function applyI18n() {
   });
   document.querySelectorAll('[data-doc-path]').forEach((el) => {
     const p = el.getAttribute('data-doc-path') || '';
-    const prefix = pack.docPrefix || './docs/en/';
+    const prefix = normalizeRootHref(pack.docPrefix || '/docs/en/');
     el.setAttribute('href', `${prefix}${p}`);
   });
 
@@ -381,7 +420,7 @@ function renderSetup(key) {
   titleEl.textContent = info.title;
   descEl.textContent = info.desc;
   mainDocEl.textContent = info.mainDoc.label;
-  mainDocEl.setAttribute('href', info.mainDoc.href);
+  mainDocEl.setAttribute('href', normalizeRootHref(info.mainDoc.href));
 
   stepsEl.innerHTML = info.steps
     .map(
@@ -398,7 +437,7 @@ function renderSetup(key) {
   linksEl.innerHTML = info.links
     .map(
       (l) =>
-        `<a class="setup-doc-pill ${l.secondary ? 'secondary' : ''}" href="${l.href}">${l.label}</a>`,
+        `<a class="setup-doc-pill ${l.secondary ? 'secondary' : ''}" href="${normalizeRootHref(l.href)}">${l.label}</a>`,
     )
     .join('');
 
@@ -689,13 +728,21 @@ document.querySelectorAll('.lang-option').forEach((btn) => {
   btn.addEventListener('click', () => {
     const next = normalizeSavedLang(btn.dataset.lang);
     if (!next) return;
-    lang = next;
     try {
-      localStorage.setItem('savu_lang', lang);
+      localStorage.setItem('savu_lang', next);
     } catch {
       // ignore
     }
     setLangMenuOpen(false);
+    // On built static multi-path site, navigate directly to the localized route for instant 0-flash paint
+    if (document.documentElement.dataset.staticLang) {
+      const targetPath = LOCALE_PATHS[next] || '/';
+      if (window.location.pathname !== targetPath) {
+        window.location.assign(`${targetPath}${window.location.hash || ''}`);
+        return;
+      }
+    }
+    lang = next;
     applyI18n();
   });
 });
@@ -765,15 +812,15 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Bilingual promo video controller (auto-matches ZH/EN + manual switch)
+// Bilingual promo video controller (zero MP4 bytes loaded until user clicks play)
 const PROMO_VIDEOS = {
   zh: {
-    src: './videos/savu-promo-zh.mp4',
-    poster: './videos/savu-promo-zh-poster.webp',
+    src: '/videos/savu-promo-zh.mp4',
+    poster: '/videos/savu-promo-zh-poster.webp',
   },
   en: {
-    src: './videos/savu-promo-en.mp4',
-    poster: './videos/savu-promo-en-poster.webp',
+    src: '/videos/savu-promo-en.mp4',
+    poster: '/videos/savu-promo-en-poster.webp',
   },
 };
 let activePromoLang = null;
@@ -785,7 +832,7 @@ function setPromoVideoLang(code, autoplay = false) {
   if (!video) return;
 
   const asset = PROMO_VIDEOS[key];
-  const changed = activePromoLang !== key || video.getAttribute('src') !== asset.src;
+  const langChanged = activePromoLang !== key;
   activePromoLang = key;
 
   document.querySelectorAll('.promo-lang-btn').forEach((btn) => {
@@ -794,18 +841,25 @@ function setPromoVideoLang(code, autoplay = false) {
     btn.setAttribute('aria-selected', active ? 'true' : 'false');
   });
 
-  if (changed) {
-    video.pause();
+  if (video.getAttribute('poster') !== asset.poster) {
     video.setAttribute('poster', asset.poster);
-    video.setAttribute('src', asset.src);
-    video.load();
-    overlay?.classList.remove('hidden');
   }
+
   if (autoplay) {
+    if (video.getAttribute('src') !== asset.src) {
+      video.setAttribute('src', asset.src);
+      video.load();
+    }
     overlay?.classList.add('hidden');
     video.play().catch(() => {
       overlay?.classList.remove('hidden');
     });
+  } else if (langChanged && video.hasAttribute('src')) {
+    // Only reset already-loaded video without eagerly fetching the new MP4 until play
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    overlay?.classList.remove('hidden');
   }
 }
 
@@ -817,11 +871,7 @@ function syncPromoVideoForLang() {
 const promoVideoEl = document.getElementById('promoVideo');
 const promoPlayBtn = document.getElementById('promoPlayBtn');
 promoPlayBtn?.addEventListener('click', () => {
-  if (!promoVideoEl) return;
-  promoPlayBtn.classList.add('hidden');
-  promoVideoEl.play().catch(() => {
-    promoPlayBtn.classList.remove('hidden');
-  });
+  setPromoVideoLang(activePromoLang || (lang === 'zh-CN' || lang === 'zh-TW' ? 'zh' : 'en'), true);
 });
 promoVideoEl?.addEventListener('play', () => {
   promoPlayBtn?.classList.add('hidden');

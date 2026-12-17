@@ -1,6 +1,24 @@
 import { defineConfig } from 'vitepress';
 import { docsSidebar } from './navigation.mts';
 
+const SITE_ORIGIN = 'https://savu.top';
+const DOC_LOCALES = [
+  { prefix: '', hreflang: 'zh-Hans' },
+  { prefix: 'zh-tw/', hreflang: 'zh-Hant' },
+  { prefix: 'en/', hreflang: 'en' },
+  { prefix: 'ja/', hreflang: 'ja' },
+  { prefix: 'ko/', hreflang: 'ko' },
+  { prefix: 'de/', hreflang: 'de' },
+] as const;
+
+function toCleanDocRoute(relativePath: string): string {
+  const clean = relativePath
+    .replace(/\\/g, '/')
+    .replace(/(^|\/)index\.md$/, '$1')
+    .replace(/\.md$/, '');
+  return clean;
+}
+
 export default defineConfig({
   title: 'Savu Docs',
   description:
@@ -11,9 +29,59 @@ export default defineConfig({
   appearance: 'dark',
   lastUpdated: false,
   markdown: { image: { lazyLoading: true } },
+  transformHead({ pageData, siteConfig }) {
+    if (pageData.isNotFound) return [];
+    const route = toCleanDocRoute(pageData.relativePath);
+    const canonical = `${SITE_ORIGIN}/docs/${route}`;
+    const pageTitle = pageData.title
+      ? `${pageData.title} | ${siteConfig.site.title}`
+      : siteConfig.site.title;
+    const pageDesc = pageData.description || siteConfig.site.description;
+
+    // Strip any locale prefix to compute sibling localized routes for hreflang
+    let baseSlug = route;
+    for (const loc of DOC_LOCALES) {
+      if (loc.prefix && route.startsWith(loc.prefix)) {
+        baseSlug = route.slice(loc.prefix.length);
+        break;
+      }
+    }
+
+    const head: Array<[string, Record<string, string>]> = [
+      ['link', { rel: 'canonical', href: canonical }],
+      ['meta', { property: 'og:url', content: canonical }],
+      ['meta', { property: 'og:title', content: pageTitle }],
+      ['meta', { property: 'og:description', content: pageDesc }],
+      ['meta', { name: 'twitter:title', content: pageTitle }],
+      ['meta', { name: 'twitter:description', content: pageDesc }],
+    ];
+
+    for (const loc of DOC_LOCALES) {
+      head.push([
+        'link',
+        {
+          rel: 'alternate',
+          hreflang: loc.hreflang,
+          href: `${SITE_ORIGIN}/docs/${loc.prefix}${baseSlug}`,
+        },
+      ]);
+    }
+    head.push([
+      'link',
+      {
+        rel: 'alternate',
+        hreflang: 'x-default',
+        href: `${SITE_ORIGIN}/docs/en/${baseSlug}`,
+      },
+    ]);
+    return head;
+  },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/docs/logo.svg' }],
-    ['meta', { property: 'og:type', content: 'website' }],
+    ['link', { rel: 'apple-touch-icon', href: '/icon-128.png' }],
+    ['meta', { name: 'robots', content: 'index, follow' }],
+    ['meta', { name: 'theme-color', content: '#08120e' }],
+    ['meta', { property: 'og:type', content: 'article' }],
     ['meta', { property: 'og:site_name', content: 'Savu Docs' }],
     ['meta', { property: 'og:image', content: 'https://savu.top/og-image.png' }],
     ['meta', { property: 'og:image:width', content: '1280' }],
@@ -129,12 +197,12 @@ export default defineConfig({
         sidebarMenuLabel: '文档菜单',
         darkModeSwitchLabel: '主题切换',
         nav: [
-          { text: '返回官网', link: '/../', target: '_self', noIcon: true },
+          { text: '返回官网', link: '/../zh/', target: '_self', noIcon: true },
           { text: '快速开始', link: '/' },
           { text: 'NAS 配置', link: '/nas/', activeMatch: '^/nas/' },
           { text: '网盘配置', link: '/cloud/', activeMatch: '^/cloud/' },
           { text: '采集与复用', link: '/guide/capture', activeMatch: '^/guide/(capture|hover-save|drag-save|batch-capture|media-|screen-|save-html|upload-reuse|remote-drag|records)' },
-          { text: '下载扩展', link: '/../#download', target: '_self', noIcon: true },
+          { text: '下载扩展', link: '/../zh/#download', target: '_self', noIcon: true },
         ],
         sidebar: docsSidebar('root'),
       },
@@ -155,12 +223,12 @@ export default defineConfig({
           text: '在 GitHub 上編輯此頁',
         },
         nav: [
-          { text: '返回官網', link: '/../', target: '_self', noIcon: true },
+          { text: '返回官網', link: '/../zh-tw/', target: '_self', noIcon: true },
           { text: '快速開始', link: '/zh-tw/' },
           { text: 'NAS 設定', link: '/zh-tw/nas/', activeMatch: '^/zh-tw/nas/' },
           { text: '雲端硬碟', link: '/zh-tw/cloud/', activeMatch: '^/zh-tw/cloud/' },
           { text: '擷取與再利用', link: '/zh-tw/guide/capture', activeMatch: '^/zh-tw/guide/(capture|hover-save|drag-save|batch-capture|media-|screen-|save-html|upload-reuse|remote-drag|records)' },
-          { text: '下載擴充功能', link: '/../#download', target: '_self', noIcon: true },
+          { text: '下載擴充功能', link: '/../zh-tw/#download', target: '_self', noIcon: true },
         ],
         sidebar: docsSidebar('zh-tw'),
       },
@@ -202,12 +270,12 @@ export default defineConfig({
           text: 'GitHub でこのページを編集',
         },
         nav: [
-          { text: '公式サイト', link: '/../', target: '_self', noIcon: true },
+          { text: '公式サイト', link: '/../ja/', target: '_self', noIcon: true },
           { text: 'クイックスタート', link: '/ja/' },
           { text: 'NAS 設定', link: '/ja/nas/', activeMatch: '^/ja/nas/' },
           { text: 'クラウド連携', link: '/ja/cloud/', activeMatch: '^/ja/cloud/' },
           { text: '保存と再利用', link: '/ja/guide/capture', activeMatch: '^/ja/guide/(capture|hover-save|drag-save|batch-capture|media-|screen-|save-html|upload-reuse|remote-drag|records)' },
-          { text: 'ダウンロード', link: '/../#download', target: '_self', noIcon: true },
+          { text: 'ダウンロード', link: '/../ja/#download', target: '_self', noIcon: true },
         ],
         sidebar: docsSidebar('ja'),
       },
@@ -228,12 +296,12 @@ export default defineConfig({
           text: 'GitHub에서 이 페이지 편집',
         },
         nav: [
-          { text: '공식 웹사이트', link: '/../', target: '_self', noIcon: true },
+          { text: '공식 웹사이트', link: '/../ko/', target: '_self', noIcon: true },
           { text: '빠른 시작', link: '/ko/' },
           { text: 'NAS 설정', link: '/ko/nas/', activeMatch: '^/ko/nas/' },
           { text: '클라우드 드라이브', link: '/ko/cloud/', activeMatch: '^/ko/cloud/' },
           { text: '수집 및 재사용', link: '/ko/guide/capture', activeMatch: '^/ko/guide/(capture|hover-save|drag-save|batch-capture|media-|screen-|save-html|upload-reuse|remote-drag|records)' },
-          { text: '다운로드', link: '/../#download', target: '_self', noIcon: true },
+          { text: '다운로드', link: '/../ko/#download', target: '_self', noIcon: true },
         ],
         sidebar: docsSidebar('ko'),
       },
@@ -254,12 +322,12 @@ export default defineConfig({
           text: 'Diese Seite auf GitHub bearbeiten',
         },
         nav: [
-          { text: 'Webseite', link: '/../', target: '_self', noIcon: true },
+          { text: 'Webseite', link: '/../de/', target: '_self', noIcon: true },
           { text: 'Schnellstart', link: '/de/' },
           { text: 'NAS-Einrichtung', link: '/de/nas/', activeMatch: '^/de/nas/' },
           { text: 'Cloud-Speicher', link: '/de/cloud/', activeMatch: '^/de/cloud/' },
           { text: 'Erfassen & Reuse', link: '/de/guide/capture', activeMatch: '^/de/guide/(capture|hover-save|drag-save|batch-capture|media-|screen-|save-html|upload-reuse|remote-drag|records)' },
-          { text: 'Download', link: '/../#download', target: '_self', noIcon: true },
+          { text: 'Download', link: '/../de/#download', target: '_self', noIcon: true },
         ],
         sidebar: docsSidebar('de'),
       },

@@ -2,7 +2,7 @@ window.SAVU_LOCALES = window.SAVU_LOCALES || {};
 window.SAVU_LOCALES["zh-CN"] = {
   "htmlLang": "zh-CN",
   "docPrefix": "./docs/",
-  "pageTitle": "Savu · 网页素材采集与取用",
+  "pageTitle": "Savu — 网页原图与无损视频直存 NAS / 网盘 | Chrome & Edge 扩展",
   "metaDesc": "悬停、拖拽或批量保存网页原图、无损 DASH/M3U8 视频、音频、截图与 HTML，直存绿联/飞牛/群晖等私有 NAS、百度网盘、OneDrive 或本地，并支持跨网页选件回传。",
   "i18n": {
     "nav.save": "保存什么",

@@ -2,7 +2,7 @@ window.SAVU_LOCALES = window.SAVU_LOCALES || {};
 window.SAVU_LOCALES["ko"] = {
   "htmlLang": "ko",
   "docPrefix": "./docs/ko/",
-  "pageTitle": "Savu · 웹 파일 저장 및 재사용",
+  "pageTitle": "Savu — 웹 이미지·동영상을 NAS·클라우드로 바로 저장 | Chrome·Edge 확장",
   "metaDesc": "웹 이미지, 무손실 DASH/HLS 동영상, 오디오, 스크린샷, HTML을 Synology/UGreen/Nextcloud 등 개인 NAS, Google Drive, OneDrive, Dropbox 또는 로컬에 바로 저장하고 모든 웹 업로드 창에서 재사용하세요.",
   "i18n": {
     "nav.save": "무엇이든 저장",

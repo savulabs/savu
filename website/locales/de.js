@@ -2,7 +2,7 @@ window.SAVU_LOCALES = window.SAVU_LOCALES || {};
 window.SAVU_LOCALES["de"] = {
   "htmlLang": "de",
   "docPrefix": "./docs/de/",
-  "pageTitle": "Savu · Web-Dateien speichern & nutzen",
+  "pageTitle": "Savu — Web-Bilder & Videos direkt auf NAS & Cloud | Chrome & Edge",
   "metaDesc": "Speichere Web-Bilder, verlustfreie DASH/HLS-Videos, Audio, Screenshots und HTML direkt auf dein privates NAS (Synology, UGreen, Nextcloud), Google Drive, OneDrive, Dropbox oder lokal — und nutze sie in jedem Web-Upload-Feld.",
   "i18n": {
     "nav.save": "Alles speichern",

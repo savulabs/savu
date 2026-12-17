@@ -2,7 +2,7 @@ window.SAVU_LOCALES = window.SAVU_LOCALES || {};
 window.SAVU_LOCALES["ja"] = {
   "htmlLang": "ja",
   "docPrefix": "./docs/ja/",
-  "pageTitle": "Savu · Web素材の保存＆再利用",
+  "pageTitle": "Savu — Web画像・動画をNAS・クラウドへ直接保存 | Chrome・Edge拡張",
   "metaDesc": "Webの画像・ロスレスDASH/HLS動画・音声・スクリーンショット・HTMLをSynology/UGreen/NextcloudなどのNAS、Google Drive、OneDrive、Dropbox、ローカルへ直接保存し、任意のWebフォームから再利用。",
   "i18n": {
     "nav.save": "あらゆる素材を保存",

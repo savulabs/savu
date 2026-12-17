@@ -4,14 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="google-site-verification" content="gBl88qtJnWMyskjBWK39rmye3PTPUjjNeOlZQkaawn4" />
-    <title>Savu · Save &amp; Reuse Web Files</title>
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#08120e" />
+    <link rel="canonical" href="https://savu.top/" />
+    <title>Savu — Save Web Images &amp; Videos Direct to NAS / Cloud | Chrome &amp; Edge Extension</title>
     <meta
       name="description"
-      content="Collect web images, lossless DASH/HLS videos, audio, screenshots, and HTML snapshots directly to Local, NAS (WebDAV), OneDrive, Dropbox, Google Drive, or Baidu Netdisk — and reuse them in any webpage upload box."
+      content="Collect web images, lossless DASH/HLS M3U8 videos, audio, screenshots, and HTML snapshots directly to Local, Private NAS (WebDAV: UGREEN, fnOS, Synology, ZSpace), OneDrive, Dropbox, Google Drive, or Baidu Netdisk — and reuse them in any webpage upload box."
+    />
+    <meta
+      name="keywords"
+      content="Savu, Chrome extension, Edge extension, save web images to NAS, WebDAV browser extension, M3U8 downloader, DASH lossless remux, OPFS, UGREEN UGOS Pro, Synology DSM, fnOS, ZSpace, OneDrive, Google Drive, Dropbox, Baidu Netdisk, 网页素材采集, 绿联NAS, 飞牛NAS, 群晖WebDAV"
     />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Savu" />
-    <meta property="og:title" content="Savu · Save &amp; Reuse Web Files" />
+    <meta property="og:title" content="Savu — Save Web Images &amp; Videos Direct to NAS / Cloud" />
     <meta
       property="og:description"
       content="100% local-first Chrome &amp; Edge extension with zero relay servers. Save web media straight to your Private NAS, Cloud Drives, or Local, and reuse in any upload box."
@@ -22,14 +29,88 @@
     <meta property="og:image:height" content="640" />
     <meta property="og:image:alt" content="Savu — Save Web Media Direct. Reuse Anywhere." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Savu · Save &amp; Reuse Web Files" />
+    <meta name="twitter:title" content="Savu — Save Web Images &amp; Videos Direct to NAS / Cloud" />
     <meta
       name="twitter:description"
       content="100% local-first Chrome &amp; Edge extension with zero relay servers. Save web media straight to your Private NAS, Cloud Drives, or Local, and reuse in any upload box."
     />
     <meta name="twitter:image" content="https://savu.top/og-image.png" />
     <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+    <link rel="icon" type="image/png" sizes="128x128" href="./icon-128.png" />
+    <link rel="apple-touch-icon" href="./icon-128.png" />
     <link rel="stylesheet" href="./styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "Savu",
+            "alternateName": "Savu · Save & Reuse Web Files",
+            "url": "https://savu.top/",
+            "inLanguage": ["en", "zh-CN", "zh-TW", "ja", "ko", "de"]
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "Savu",
+            "applicationCategory": "BrowserApplication",
+            "operatingSystem": "Chrome, Edge, Chromium",
+            "softwareVersion": "1.0.0",
+            "isAccessibleForFree": true,
+            "license": "https://github.com/savulabs/savu/blob/main/LICENSE",
+            "url": "https://savu.top/",
+            "downloadUrl": "https://savu.top/downloads/savu-latest.zip",
+            "screenshot": "https://savu.top/og-image.png",
+            "description": "100% local-first, zero-relay Chrome & Edge extension to save web images, lossless DASH/M3U8 videos, audio, screenshots, and single-file HTML snapshots straight to Private NAS (WebDAV), Cloud Drives, or Local Computer — and reuse them in any webpage upload box.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "sameAs": [
+              "https://github.com/savulabs/savu"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does Savu upload my files or credentials to a relay server?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Savu is 100% local-first with zero backend relay servers and zero analytics. All WebDAV requests, OAuth 2.0 tokens, and media remuxing run strictly inside your browser."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which NAS and Cloud Drives does Savu support?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Savu connects directly via HTTP/HTTPS WebDAV to UGREEN UGOS Pro, fnOS, Synology DSM, ZSpace, Nextcloud, OpenList/AList, and standard WebDAV servers, plus zero-backend OAuth 2.0 for Google Drive (least-privilege drive.file scope), OneDrive, Dropbox, Baidu Netdisk, and Local Computer."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does Savu reuse NAS or Cloud files inside webpage upload boxes?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Normal file input clicks always remain native by default. Hovering upload areas shows a non-intrusive Pick from Savu chip, you can drag remote files directly from the Side Panel into webpages, or enable opt-in per-domain upload interception with a 1-click Local Computer fallback."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can Savu save HLS M3U8 and DASH videos without losing quality?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Savu performs lossless in-browser remuxing of DASH and multi-GB HLS/M3U8 streams into MP4 via mediabunny and Chrome OPFS disk streaming, and also supports .srt subtitle co-download and MP3 audio export."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <!-- Ambient Lighting & Grid -->
@@ -139,9 +220,8 @@
                 class="promo-video"
                 controls
                 playsinline
-                preload="metadata"
+                preload="none"
                 poster="./videos/savu-promo-en-poster.webp"
-                src="./videos/savu-promo-en.mp4"
               ></video>
               <button id="promoPlayBtn" class="promo-play-overlay" type="button" aria-label="Play product video">
                 <span class="promo-play-circle">
