@@ -193,6 +193,9 @@ window.SAVU_LOCALES["zh-TW"] = {
     "dl.storeReviewing": "商店審核中 · 可先下載 ZIP",
     "dl.firefoxPending": "敬請期待",
     "foot.top": "回到頂部 ↑",
+    "faq.eyebrow": "常見問題",
+    "faq.title": "關於隱私、NAS 連線與跨網頁選用的常見疑問",
+    "faq.sub": "零中轉安全架構、主流 NAS WebDAV、無損影片封裝與最小權限說明。",
     "foot.privacy": "隱私權政策",
     "foot.tagline": "Save + Use · 網頁素材採集與取用",
     "comp.badge": "🔒 隱私與 Google API 合規聲明",
@@ -490,6 +493,28 @@ window.SAVU_LOCALES["zh-TW"] = {
       "icon": "xiaohongshu",
       "title": "小紅書 / RedNote",
       "desc": "圖文原圖、輪播與高清影片"
+    }
+  ],
+  "faqItems": [
+    {
+      "q": "Savu 會把我的檔案或 NAS 帳號密碼上傳到第三方伺服器嗎？",
+      "a": "完全不會。Savu 採用 100% 本機優先架構，沒有任何自建中轉伺服器，也沒有任何追蹤統計。所有 WebDAV 請求、OAuth 2.0 憑證、格式轉換與影片封裝都在你的瀏覽器內直連完成。"
+    },
+    {
+      "q": "支援哪些私有 NAS 與主流雲端硬碟？",
+      "a": "私有 NAS 支援瀏覽器直連 HTTP / HTTPS WebDAV，內建綠聯 UGOS Pro、飛牛 fnOS、群暉 DSM、極空間 ZSpace、Nextcloud 與 OpenList / AList 導引；雲端硬碟支援官方零後端 OAuth 2.0 直連 Google Drive（最小權限 drive.file）、OneDrive、Dropbox、百度網盤與本機電腦。"
+    },
+    {
+      "q": "安裝後會不會劫持平時網頁中正常的本機上傳按鈕？",
+      "a": "預設絕不劫持。正常點擊上傳永遠開啟系統原生檔案視窗；滑鼠懸停在標準上傳區旁才會浮出「從 Savu 選用」，也可直接從側邊欄把遠端檔案拖進網頁上傳，或依網域手動開啟上傳攔截（保留一鍵切回本機電腦）。"
+    },
+    {
+      "q": "瀏覽器內無損封裝 M3U8 / DASH 大型影片會不會佔滿記憶體？",
+      "a": "不會。Savu 透過 mediabunny 搭配 Chrome OPFS 磁碟串流寫入，在瀏覽器內直接無損封裝為 MP4（不重新轉碼、畫質零損失），數 GB 影片也能穩定處理，同時支援 .srt 字幕提取與純音訊匯出 MP3。"
+    },
+    {
+      "q": "連線 Google Drive 為什麼只申請 drive.file 權限？",
+      "a": "為了最大限度保護隱私。drive.file 為 Google 官方最小權限，Savu 僅能存取由 Savu 建立的資料夾與檔案，絕不讀取你雲端硬碟中的其他私人檔案。"
     }
   ]
 };

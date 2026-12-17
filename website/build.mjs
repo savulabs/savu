@@ -10,12 +10,12 @@ const DIST = path.join(__dirname, 'dist');
 const SITE_ORIGIN = 'https://savu.top';
 
 const HOME_LOCALES = [
-  { code: 'en', file: 'en.js', route: '/', outFile: 'index.html', hreflang: 'en', label: 'English', videoLang: 'en' },
-  { code: 'zh-CN', file: 'zh-cn.js', route: '/zh/', outFile: 'zh/index.html', hreflang: 'zh-Hans', label: '简体中文', videoLang: 'zh' },
-  { code: 'zh-TW', file: 'zh-tw.js', route: '/zh-tw/', outFile: 'zh-tw/index.html', hreflang: 'zh-Hant', label: '繁體中文', videoLang: 'zh' },
-  { code: 'ja', file: 'ja.js', route: '/ja/', outFile: 'ja/index.html', hreflang: 'ja', label: '日本語', videoLang: 'en' },
-  { code: 'ko', file: 'ko.js', route: '/ko/', outFile: 'ko/index.html', hreflang: 'ko', label: '한국어', videoLang: 'en' },
-  { code: 'de', file: 'de.js', route: '/de/', outFile: 'de/index.html', hreflang: 'de', label: 'Deutsch', videoLang: 'en' },
+  { code: 'en', file: 'en.js', route: '/', outFile: 'index.html', hreflang: 'en', label: 'English', videoLang: 'en', ogImage: '/og-image.png' },
+  { code: 'zh-CN', file: 'zh-cn.js', route: '/zh/', outFile: 'zh/index.html', hreflang: 'zh-Hans', label: '简体中文', videoLang: 'zh', ogImage: '/og-image-zh.png' },
+  { code: 'zh-TW', file: 'zh-tw.js', route: '/zh-tw/', outFile: 'zh-tw/index.html', hreflang: 'zh-Hant', label: '繁體中文', videoLang: 'zh', ogImage: '/og-image-zh.png' },
+  { code: 'ja', file: 'ja.js', route: '/ja/', outFile: 'ja/index.html', hreflang: 'ja', label: '日本語', videoLang: 'en', ogImage: '/og-image.png' },
+  { code: 'ko', file: 'ko.js', route: '/ko/', outFile: 'ko/index.html', hreflang: 'ko', label: '한국어', videoLang: 'en', ogImage: '/og-image.png' },
+  { code: 'de', file: 'de.js', route: '/de/', outFile: 'de/index.html', hreflang: 'de', label: 'Deutsch', videoLang: 'en', ogImage: '/og-image.png' },
 ];
 
 const DOC_LOCALES = [
@@ -66,6 +66,7 @@ function prerenderHomePage(templateHtml, locale, hashes) {
   const docPrefix = (pack.docPrefix || '/docs/en/').replace(/^\.\//, '/');
   const pageTitle = pack.pageTitle || 'Savu — Save Web Images & Videos Direct to NAS / Cloud';
   const metaDesc = pack.metaDesc || '';
+  const ogImageUrl = `${SITE_ORIGIN}${locale.ogImage}`;
   const posterPath =
     locale.videoLang === 'zh'
       ? '/videos/savu-promo-zh-poster.webp'
@@ -115,6 +116,10 @@ function prerenderHomePage(templateHtml, locale, hashes) {
     `<meta property="og:url" content="${canonicalUrl}" />`,
   );
   html = html.replace(
+    /<meta property="og:image" content="[^"]*" \/>/,
+    `<meta property="og:image" content="${ogImageUrl}" />`,
+  );
+  html = html.replace(
     /<meta name="twitter:title" content="[^"]*" \/>/,
     `<meta name="twitter:title" content="${escapeHtmlAttr(pageTitle)}" />`,
   );
@@ -122,6 +127,75 @@ function prerenderHomePage(templateHtml, locale, hashes) {
     /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
     `<meta name="twitter:description" content="${escapeHtmlAttr(metaDesc)}" />`,
   );
+  html = html.replace(
+    /<meta name="twitter:image" content="[^"]*" \/>/,
+    `<meta name="twitter:image" content="${ogImageUrl}" />`,
+  );
+
+  // 3b. Build localized JSON-LD (WebSite + SoftwareApplication + FAQPage synced 1:1 with visible FAQ)
+  const faqItems = Array.isArray(pack.faqItems) ? pack.faqItems : [];
+  const jsonLdGraph = [
+    {
+      '@type': 'WebSite',
+      name: 'Savu',
+      alternateName: pageTitle,
+      url: canonicalUrl,
+      inLanguage: pack.htmlLang || locale.code,
+    },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'Savu',
+      applicationCategory: 'BrowserApplication',
+      operatingSystem: 'Chrome, Edge, Chromium',
+      softwareVersion: '1.0.0',
+      isAccessibleForFree: true,
+      license: 'https://github.com/savulabs/savu/blob/main/LICENSE',
+      url: canonicalUrl,
+      downloadUrl: `${SITE_ORIGIN}/downloads/savu-latest.zip`,
+      screenshot: ogImageUrl,
+      description: metaDesc,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+      sameAs: ['https://github.com/savulabs/savu'],
+    },
+    ...(faqItems.length
+      ? [
+          {
+            '@type': 'FAQPage',
+            mainEntity: faqItems.map((item) => ({
+              '@type': 'Question',
+              name: item.q,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: item.a,
+              },
+            })),
+          },
+        ]
+      : []),
+  ];
+  const jsonLdStr = JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonLdGraph });
+  html = html.replace(
+    /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+    `<script type="application/ld+json">${jsonLdStr}</script>`,
+  );
+
+  // 3c. Prerender visible FAQ accordion HTML (1:1 identical to FAQPage JSON-LD!)
+  if (faqItems.length) {
+    const faqHtml = faqItems
+      .map(
+        (item, idx) =>
+          `<details class="faq-item"${idx === 0 ? ' open' : ''}><summary>${escapeHtmlText(item.q)}</summary><p>${escapeHtmlText(item.a)}</p></details>`,
+      )
+      .join('\n          ');
+    html = html.replace(
+      '<div class="faq-list" id="faqList"></div>',
+      `<div class="faq-list" id="faqList">\n          ${faqHtml}\n        </div>`,
+    );
+  }
 
   // 4. Prerender all data-i18n and data-i18n-html elements statically (0 flash!)
   html = html.replace(
@@ -202,7 +276,9 @@ const landingEntries = [
   'logo.svg',
   'icon-128.png',
   'og-image.png',
+  'og-image-zh.png',
   'robots.txt',
+  '404.html',
   'assets',
   'locales',
   'videos',

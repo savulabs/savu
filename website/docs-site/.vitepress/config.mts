@@ -40,20 +40,27 @@ export default defineConfig({
 
     // Strip any locale prefix to compute sibling localized routes for hreflang
     let baseSlug = route;
+    let isChineseDoc = true;
     for (const loc of DOC_LOCALES) {
       if (loc.prefix && route.startsWith(loc.prefix)) {
         baseSlug = route.slice(loc.prefix.length);
+        isChineseDoc = loc.prefix === 'zh-tw/';
         break;
       }
     }
+    const ogImg = isChineseDoc
+      ? `${SITE_ORIGIN}/og-image-zh.png`
+      : `${SITE_ORIGIN}/og-image.png`;
 
     const head: Array<[string, Record<string, string>]> = [
       ['link', { rel: 'canonical', href: canonical }],
       ['meta', { property: 'og:url', content: canonical }],
       ['meta', { property: 'og:title', content: pageTitle }],
       ['meta', { property: 'og:description', content: pageDesc }],
+      ['meta', { property: 'og:image', content: ogImg }],
       ['meta', { name: 'twitter:title', content: pageTitle }],
       ['meta', { name: 'twitter:description', content: pageDesc }],
+      ['meta', { name: 'twitter:image', content: ogImg }],
     ];
 
     for (const loc of DOC_LOCALES) {
@@ -83,11 +90,9 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#08120e' }],
     ['meta', { property: 'og:type', content: 'article' }],
     ['meta', { property: 'og:site_name', content: 'Savu Docs' }],
-    ['meta', { property: 'og:image', content: 'https://savu.top/og-image.png' }],
     ['meta', { property: 'og:image:width', content: '1280' }],
     ['meta', { property: 'og:image:height', content: '640' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:image', content: 'https://savu.top/og-image.png' }],
   ],
 
   themeConfig: {

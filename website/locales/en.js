@@ -193,6 +193,9 @@ window.SAVU_LOCALES["en"] = {
     "dl.storeReviewing": "Under store review · Use ZIP for now",
     "dl.firefoxPending": "Stay tuned",
     "foot.top": "Back to top ↑",
+    "faq.eyebrow": "FAQ",
+    "faq.title": "Frequently Asked Questions",
+    "faq.sub": "Everything about zero-relay privacy, NAS WebDAV, lossless video remuxing, and cross-web upload reuse.",
     "foot.privacy": "Privacy Policy",
     "foot.tagline": "Save + Use · Save & Reuse Web Files",
     "comp.badge": "🔒 Privacy & Google API Compliance",
@@ -490,6 +493,28 @@ window.SAVU_LOCALES["en"] = {
       "icon": "bilibili",
       "title": "Bilibili & RedNote",
       "desc": "Lossless DASH MP4 remux, covers & photo sets"
+    }
+  ],
+  "faqItems": [
+    {
+      "q": "Does Savu upload my files or NAS credentials to any relay server?",
+      "a": "No. Savu is 100% local-first with zero backend relay servers and zero analytics. Every WebDAV request, OAuth 2.0 token, image conversion, and video remux runs strictly inside your browser."
+    },
+    {
+      "q": "Which private NAS and Cloud Drives does Savu support?",
+      "a": "Savu connects directly over HTTP/HTTPS WebDAV to UGREEN UGOS Pro, fnOS, Synology DSM, ZSpace, Nextcloud, OpenList/AList, and any standard WebDAV server — plus zero-backend OAuth 2.0 for Google Drive (least-privilege drive.file scope), Microsoft OneDrive, Dropbox, Baidu Netdisk, and Local Computer."
+    },
+    {
+      "q": "Will Savu hijack normal file uploads on websites?",
+      "a": "Never by default. Normal clicks always open your native OS file picker. Hovering over recognized upload areas shows a non-intrusive \"Pick from Savu\" chip, you can drag remote files directly out of the Side Panel into any webpage, or enable opt-in per-domain upload interception (always with a 1-click Local Computer fallback)."
+    },
+    {
+      "q": "How does Savu save large HLS (M3U8) and DASH videos without losing quality or running out of RAM?",
+      "a": "Savu remuxes DASH and multi-GB HLS/M3U8 streams losslessly into MP4 inside an MV3 Offscreen Document using mediabunny and Chrome OPFS disk streaming — no transcoding, no bloated FFmpeg.wasm, plus optional .srt subtitle co-download and MP3 audio export."
+    },
+    {
+      "q": "Why does Savu only request Google Drive's drive.file scope?",
+      "a": "To minimize privacy exposure. With drive.file, Savu can only read and write files or folders created or opened by Savu itself — it never asks for access to the rest of your personal Google Drive."
     }
   ]
 };

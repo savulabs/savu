@@ -193,6 +193,9 @@ window.SAVU_LOCALES["zh-CN"] = {
     "dl.storeReviewing": "商店审核中 · 可先下载 ZIP",
     "dl.firefoxPending": "敬请期待",
     "foot.top": "回到顶部 ↑",
+    "faq.eyebrow": "常见问题",
+    "faq.title": "关于隐私、NAS 接入与跨网页复用的常见疑问",
+    "faq.sub": "零中转安全架构、主流 NAS WebDAV 协议、无损视频合流与最小权限说明。",
     "foot.privacy": "隐私政策",
     "foot.tagline": "Save + Use · 网页素材采集与取用",
     "comp.badge": "🔒 隐私与 Google API 合规声明",
@@ -490,6 +493,28 @@ window.SAVU_LOCALES["zh-CN"] = {
       "icon": "pixiv",
       "title": "Pixiv / Wallhaven",
       "desc": "高清插画、4K 壁纸与一键直存归档"
+    }
+  ],
+  "faqItems": [
+    {
+      "q": "Savu 会把我的文件或 NAS 账号密码上传到第三方服务器吗？",
+      "a": "完全不会。Savu 采用 100% 本地优先架构，没有任何自建中转服务器，也没有任何统计埋点。所有 WebDAV 请求、OAuth 2.0 令牌、格式转换与视频合流都在你本机浏览器内直连完成。"
+    },
+    {
+      "q": "支持哪些私有 NAS 和主流网盘？",
+      "a": "私有 NAS 支持浏览器直连 HTTP / HTTPS WebDAV，内置绿联 UGOS Pro（含公网 UGREENlink /dav 引导）、飞牛 fnOS、群晖 DSM、极空间 ZSpace、Nextcloud 与 OpenList / AList；网盘支持官方零后端 OAuth 2.0 直连百度网盘（隔离在 /apps/Savu）、OneDrive、Dropbox、Google Drive，以及开箱即用的本地电脑。"
+    },
+    {
+      "q": "安装后会不会劫持平时网页里正常的本地上传按钮？",
+      "a": "默认绝不劫持。日常点击网页上传按钮永远打开系统原生文件选择框；鼠标悬停在标准上传框旁时才会浮出「从 Savu 选用」小气泡，也可以直接从侧边栏把 NAS / 网盘文件拖进网页上传，或按需对特定域名手动开启上传拦截（顶部始终保留 1 键切回本地电脑）。"
+    },
+    {
+      "q": "在浏览器里无损封装 M3U8 / DASH 大视频会不会爆内存？",
+      "a": "不会。Savu 在 MV3 离屏文档中通过 mediabunny 结合 Chrome OPFS 磁盘流式写入，直接无损重封装为 MP4（不转码、画质零损失、无需庞大的 FFmpeg.wasm），数 GB 视频也能平稳写入并随时一键取消，同时支持 .srt 字幕提取与纯音频导出 MP3。"
+    },
+    {
+      "q": "连接 Google Drive 为什么只申请 drive.file 权限？",
+      "a": "为了最大限度保护你的网盘隐私。drive.file 是 Google 官方最小权限范围，Savu 仅能访问由 Savu 自己创建的目录和文件，绝不读取你 Google Drive 里的其他个人文档与照片。"
     }
   ]
 };

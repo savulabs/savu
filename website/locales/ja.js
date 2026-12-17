@@ -193,6 +193,9 @@ window.SAVU_LOCALES["ja"] = {
     "dl.storeReviewing": "ストア審査中 · 先に ZIP を利用可能",
     "dl.firefoxPending": "続報をお待ちください",
     "foot.top": "トップへ戻る ↑",
+    "faq.eyebrow": "FAQ",
+    "faq.title": "よくある質問",
+    "faq.sub": "ゼロリレーのプライバシー設計、NAS WebDAV、ロスレス動画結合、最小権限について。",
     "foot.privacy": "プライバシーポリシー",
     "foot.tagline": "Save + Use · Web素材の保存＆再利用",
     "comp.badge": "🔒 プライバシー & Google API コンプライアンス",
@@ -490,6 +493,28 @@ window.SAVU_LOCALES["ja"] = {
       "icon": "bilibili",
       "title": "Bilibili & RedNote",
       "desc": "ロスレスDASH MP4結合・サムネイル・音声抽出"
+    }
+  ],
+  "faqItems": [
+    {
+      "q": "Savu はファイルや NAS の認証情報を中継サーバーに送信しますか？",
+      "a": "いいえ。Savu は 100% ローカルファースト設計で、バックエンド中継サーバーや解析トラッキングを一切持ちません。WebDAV 通信、OAuth 2.0 トークン、画像変換、動画結合はすべてブラウザ内で完結します。"
+    },
+    {
+      "q": "どの NAS やクラウドストレージに対応していますか？",
+      "a": "UGREEN UGOS Pro、Synology DSM、fnOS、ZSpace、Nextcloud、OpenList / AList などの標準 HTTP/HTTPS WebDAV に直接接続できます。さらに Google Drive（最小権限 drive.file）、OneDrive、Dropbox、Baidu Netdisk、ローカル保存にも対応しています。"
+    },
+    {
+      "q": "通常の Web アップロード操作を勝手に乗っ取りませんか？",
+      "a": "デフォルトでは一切乗っ取りません。通常のクリックは常に OS 標準のファイル選択ダイアログを開きます。アップロード欄へのホバー時に「Savu から選択」を表示するほか、サイドパネルからの直接ドラッグや、ドメイン単位の任意インターセプト（ローカル切替付き）を選べます。"
+    },
+    {
+      "q": "数 GB の M3U8 / DASH 動画でもメモリ不足にならずに保存できますか？",
+      "a": "はい。mediabunny と Chrome OPFS ディスクストリーミングにより、再エンコードなしでロスレス MP4 結合を行います。大容量ストリームでもメモリを圧迫せず、.srt 字幕の同時保存や MP3 音声抽出にも対応します。"
+    },
+    {
+      "q": "Google Drive で drive.file 権限のみを要求するのはなぜですか？",
+      "a": "プライバシー保護を最優先しているためです。drive.file スコープにより、Savu が作成したフォルダ・ファイルのみにアクセスを限定し、ドライブ内の他の個人ファイルは一切読み取りません。"
     }
   ]
 };

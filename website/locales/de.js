@@ -193,6 +193,9 @@ window.SAVU_LOCALES["de"] = {
     "dl.storeReviewing": "In Store-Prüfung · ZIP jetzt nutzbar",
     "dl.firefoxPending": "Bleib dran",
     "foot.top": "Nach oben ↑",
+    "faq.eyebrow": "FAQ",
+    "faq.title": "Häufig gestellte Fragen",
+    "faq.sub": "Alles zu Zero-Relay-Datenschutz, NAS-WebDAV, verlustfreiem Remuxing und minimalen Berechtigungen.",
     "foot.privacy": "Datenschutz",
     "foot.tagline": "Save + Use · Web-Dateien speichern & nutzen",
     "comp.badge": "🔒 Datenschutz & Google-API-Konformität",
@@ -490,6 +493,28 @@ window.SAVU_LOCALES["de"] = {
       "icon": "bilibili",
       "title": "Bilibili & RedNote",
       "desc": "Verlustfreies DASH-MP4-Remux & Bildserien"
+    }
+  ],
+  "faqItems": [
+    {
+      "q": "Lädt Savu meine Dateien oder NAS-Zugangsdaten auf einen Relay-Server hoch?",
+      "a": "Nein. Savu arbeitet 100 % lokal ohne Relay-Server und ohne Tracking. Alle WebDAV-Anfragen, OAuth-2.0-Tokens, Bildkonvertierungen und Video-Remux-Prozesse laufen ausschließlich direkt in deinem Browser."
+    },
+    {
+      "q": "Welche NAS-Systeme und Cloud-Speicher werden unterstützt?",
+      "a": "Savu verbindet sich direkt per HTTP/HTTPS-WebDAV mit UGREEN UGOS Pro, Synology DSM, fnOS, ZSpace, Nextcloud, OpenList/AList und jedem RFC-4918-WebDAV-Server sowie per Zero-Backend-OAuth-2.0 mit Google Drive (minimaler Scope drive.file), OneDrive, Dropbox, Baidu Netdisk und lokalem Speicher."
+    },
+    {
+      "q": "Kapert Savu normale Datei-Upload-Buttons auf Webseiten?",
+      "a": "Standardmäßig niemals. Normale Klicks öffnen stets den nativen System-Dateidialog. Beim Hovern über Upload-Felder erscheint „Aus Savu wählen“, Dateien lassen sich direkt aus der Seitenleiste ziehen, oder du aktivierst optional das Abfangen pro Domain (immer mit 1-Klick-Fallback zum lokalen Computer)."
+    },
+    {
+      "q": "Wie speichert Savu große M3U8- und DASH-Videos ohne Qualitätsverlust oder RAM-Überlauf?",
+      "a": "Savu führt ein verlustfreies Remuxing zu MP4 direkt im Browser via mediabunny und Chrome-OPFS-Festplatten-Streaming durch – ganz ohne Neukodierung oder schweres FFmpeg.wasm, inklusive optionaler .srt-Untertitel und MP3-Audioexport."
+    },
+    {
+      "q": "Warum fordert Savu bei Google Drive nur den Scope drive.file an?",
+      "a": "Aus Prinzip für maximalen Datenschutz: Mit drive.file darf Savu ausschließlich auf Ordner und Dateien zugreifen, die von Savu selbst erstellt oder geöffnet wurden – niemals auf den Rest deines Google Drive."
     }
   ]
 };

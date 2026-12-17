@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="theme-color" content="#08120e" />
+    <title>404 · Savu</title>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="icon" type="image/png" sizes="128x128" href="/icon-128.png" />
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        min-height: 100%;
+        background:
+          radial-gradient(640px 420px at 80% 15%, rgba(52, 211, 153, 0.18), transparent 65%),
+          radial-gradient(520px 380px at 15% 88%, rgba(16, 185, 129, 0.14), transparent 65%),
+          linear-gradient(155deg, #060e0b 0%, #0a1913 55%, #07130e 100%);
+        color: #eef7f3;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+      .card {
+        width: min(520px, 100%);
+        border-radius: 22px;
+        border: 1px solid rgba(110, 231, 183, 0.22);
+        background: rgba(11, 23, 18, 0.86);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+        padding: 36px 32px;
+        text-align: center;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: #fff;
+        font-weight: 800;
+        font-size: 18px;
+        margin-bottom: 22px;
+      }
+      .brand img { width: 32px; height: 32px; border-radius: 8px; }
+      .code {
+        font-size: 64px;
+        font-weight: 850;
+        line-height: 1;
+        letter-spacing: -0.04em;
+        background: linear-gradient(90deg, #6ee7b7, #34d399, #a7f3d0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 12px;
+      }
+      h1 { font-size: 22px; font-weight: 750; margin-bottom: 10px; color: #f4fbf8; }
+      p { font-size: 14.5px; line-height: 1.65; color: #96b5a7; margin-bottom: 26px; }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+      a.btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      }
+      a.btn:hover { transform: translateY(-1px); }
+      a.btn-primary {
+        background: linear-gradient(135deg, #10b981, #176249);
+        color: #ffffff;
+        box-shadow: 0 8px 22px rgba(16, 185, 129, 0.28);
+      }
+      a.btn-ghost {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(110, 231, 183, 0.24);
+        color: #d9eee4;
+      }
+      a.btn-ghost:hover { border-color: #34d399; color: #ffffff; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <a class="brand" id="brandLink" href="/">
+        <img src="/logo.svg" alt="Savu" />
+        <span>Savu</span>
+      </a>
+      <div class="code">404</div>
+      <h1 id="title">Page Not Found</h1>
+      <p id="desc">The page you are looking for doesn't exist or may have moved.</p>
+      <div class="actions">
+        <a class="btn btn-primary" id="homeBtn" href="/">Back to Home</a>
+        <a class="btn btn-ghost" id="docsBtn" href="/docs/en/">Read Docs</a>
+        <a class="btn btn-ghost" id="dlBtn" href="/#download">Download Savu</a>
+      </div>
+    </main>
+    <script>
+      (function () {
+        var path = (location.pathname || '').toLowerCase();
+        var nav = (navigator.language || '').toLowerCase();
+        var isZh = path.indexOf('/zh') === 0 || (path.indexOf('/docs/en/') !== 0 && nav.indexOf('zh') === 0);
+        if (isZh) {
+          document.documentElement.lang = 'zh-CN';
+          document.title = '404 · 页面未找到 | Savu';
+          document.getElementById('title').textContent = '页面未找到';
+          document.getElementById('desc').textContent = '你访问的链接可能已失效或路径有误，可以返回 Savu 官网首页或查看使用文档。';
+          document.getElementById('brandLink').href = '/zh/';
+          document.getElementById('homeBtn').href = '/zh/';
+          document.getElementById('homeBtn').textContent = '返回官网首页';
+          document.getElementById('docsBtn').href = '/docs/';
+          document.getElementById('docsBtn').textContent = '查看使用文档';
+          document.getElementById('dlBtn').href = '/zh/#download';
+          document.getElementById('dlBtn').textContent = '前往下载';
+        }
+      })();
+    </script>
+  </body>
+</html>

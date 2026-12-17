@@ -307,6 +307,24 @@ function buildGalleryShotHtml(idx, item, isLightbox) {
   `;
 }
 
+function renderFaq() {
+  const listEl = document.getElementById('faqList');
+  if (!listEl) return;
+  const items = getLocalePack(lang)?.faqItems || [];
+  if (!items.length) return;
+  const esc = (s) =>
+    String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  listEl.innerHTML = items
+    .map(
+      (item, idx) =>
+        `<details class="faq-item"${idx === 0 ? ' open' : ''}><summary>${esc(item.q)}</summary><p>${esc(item.a)}</p></details>`,
+    )
+    .join('');
+}
+
 function applyI18n() {
   const pack = getLocalePack(lang);
   if (!pack) return;
@@ -346,6 +364,7 @@ function applyI18n() {
   renderMode(currentMode);
   renderSetup(currentSetup);
   renderGallery();
+  renderFaq();
   syncPromoVideoForLang();
 }
 

@@ -193,6 +193,9 @@ window.SAVU_LOCALES["ko"] = {
     "dl.storeReviewing": "스토어 심사 중 · ZIP 먼저 사용 가능",
     "dl.firefoxPending": "기대해 주세요",
     "foot.top": "맨 위로 ↑",
+    "faq.eyebrow": "FAQ",
+    "faq.title": "자주 묻는 질문",
+    "faq.sub": "제로 릴레이 개인정보 보호, NAS WebDAV, 무손실 동영상 병합 및 최소 권한 안내.",
     "foot.privacy": "개인정보처리방침",
     "foot.tagline": "Save + Use · 웹 파일 저장 및 재사용",
     "comp.badge": "🔒 개인정보 및 Google API 준수 안내",
@@ -490,6 +493,28 @@ window.SAVU_LOCALES["ko"] = {
       "icon": "bilibili",
       "title": "Bilibili & RedNote",
       "desc": "무손실 DASH MP4 병합, 커버 및 오디오"
+    }
+  ],
+  "faqItems": [
+    {
+      "q": "Savu는 파일이나 NAS 계정 정보를 중계 서버로 전송하나요?",
+      "a": "아니요. Savu는 백엔드 중계 서버나 추적 분석이 전혀 없는 100% 로컬 우선 확장 프로그램입니다. 모든 WebDAV 요청, OAuth 2.0 토큰, 이미지 변환 및 동영상 병합은 브라우저 내부에서만 실행됩니다."
+    },
+    {
+      "q": "어떤 개인 NAS와 클라우드 드라이브를 지원하나요?",
+      "a": "UGREEN UGOS Pro, Synology DSM, fnOS, ZSpace, Nextcloud, OpenList/AList 등 표준 HTTP/HTTPS WebDAV 서버에 직접 연결하며, Google Drive(최소 권한 drive.file), OneDrive, Dropbox, Baidu Netdisk 및 로컬 컴퓨터를 지원합니다."
+    },
+    {
+      "q": "웹사이트의 기본 파일 업로드 버튼을 가로채나요?",
+      "a": "기본값으로는 절대 가로채지 않습니다. 일반 클릭은 항상 OS 기본 파일 선택 창을 엽니다. 업로드 영역에 마우스를 올리면 'Savu에서 선택' 버튼이 표시되며, 사이드 패널에서 직접 드래그하거나 원하는 도메인만 선택적으로 가로채기(로컬 컴퓨터 1클릭 전환 포함)를 켤 수 있습니다."
+    },
+    {
+      "q": "대용량 M3U8 / DASH 동영상을 화질 손실이나 메모리 부족 없이 저장할 수 있나요?",
+      "a": "네. mediabunny와 Chrome OPFS 디스크 스트리밍을 사용해 브라우저 내에서 무손실 MP4로 리먹싱하므로 수 GB 스트림도 안정적으로 저장하며, .srt 자막 저장과 MP3 오디오 추출도 지원합니다."
+    },
+    {
+      "q": "Google Drive에서 drive.file 권한만 요청하는 이유는 무엇인가요?",
+      "a": "개인정보 보호를 최소화하기 위함입니다. drive.file 범위는 Savu가 직접 생성한 폴더와 파일에만 접근할 수 있으며, 드라이브의 다른 개인 파일은 전혀 읽지 않습니다."
     }
   ]
 };

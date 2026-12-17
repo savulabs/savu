@@ -54,7 +54,7 @@ function parseByteRange(range, size) {
 const server = http.createServer((req, res) => {
   const file = resolveFile(req.url || '/');
   if (!file) {
-    const notFound = path.join(DIST, 'docs', '404.html');
+    const notFound = path.join(DIST, '404.html');
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(fs.existsSync(notFound) ? fs.readFileSync(notFound) : 'Not Found');
     return;
