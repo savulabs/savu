@@ -1,4 +1,4 @@
-import { inferFilenameFromUrl, sanitizeFilename } from '../filename';
+import { cleanMediaTitleHint, inferFilenameFromUrl, sanitizeFilename } from '../filename';
 import { tr } from '../i18n';
 import { isStorePolicyRestrictedMediaUrl } from '../store-policy';
 import type { MediaCandidate } from '../types';
@@ -50,8 +50,13 @@ const GENERIC_BUCKET_LEAF_RE =
 const HEX_SIG_SEG_RE = /^[a-f0-9]{16,}$/i;
 const HEX_TS_SEG_RE = /^[a-f0-9]{6,12}$/i;
 
-const DASH_PAIR_MAX_DELTA_MS = 2_500;
+const DASH_PAIR_MAX_DELTA_MS = 4_000;
 const OPAQUE_PAIR_MAX_DELTA_MS = 1_500;
+const ABR_COACTIVE_MAX_DELTA_MS = 3_500;
+
+const BYTEDANCE_CDN_HOST_RE =
+  /(?:^|\.)(?:douyinvod\.com|zjcdn\.com|bytevcloud\.com|bytedance\.com|ixigua\.com|amemv\.com|snssdk\.com|toutiaovod\.com|bytegoofy\.com)$/i;
+const TOS_BUCKET_SEG_RE = /^tos-[a-z0-9-]+$/i;
 
 // Numbered/chunked fMP4 HLS segments (moof-only fragments without a moov box, e.g. X/Twitter video.twimg.com)
 const HLS_FMP4_SLICE_RE =
@@ -121,6 +126,8 @@ function getHeader(
 function getHostFamily(rawUrl: string): string {
   const host = getUrlHost(rawUrl);
   if (!host) return '';
+  if (BYTEDANCE_CDN_HOST_RE.test(host)) return 'bytedance-cdn';
+  if (BILIBILI_DASH_HOST_RE.test(host)) return 'bilibili-cdn';
   const parts = host.split('.').filter(Boolean);
   if (parts.length <= 2) return host;
   const last = parts[parts.length - 1];
@@ -135,7 +142,13 @@ function isGenericBucketDir(dirPath: string): boolean {
   const segs = dirPath.split('/').filter(Boolean);
   if (segs.length === 0) return true;
   const leaf = segs[segs.length - 1];
-  return GENERIC_BUCKET_LEAF_RE.test(leaf);
+  if (GENERIC_BUCKET_LEAF_RE.test(leaf)) return true;
+  // ByteDance TOS stores each track (video vs audio) under its own per-object hash directory:
+  // /video/tos/cn/tos-cn-ve-15/<objHash>/media-video-hvc1 vs /video/tos/cn/tos-cn-ve-15/<otherHash>/media-audio-und-mp4a
+  if (segs.length >= 2 && TOS_BUCKET_SEG_RE.test(segs[segs.length - 2])) {
+    return true;
+  }
+  return false;
 }
 
 /**
@@ -301,7 +314,8 @@ export function classifyResponse(
   if (
     !isStandaloneAudioExt &&
     (DASH_SPLIT_AUDIO_RE.test(pathname) ||
-      /mime_type=audio_mp4/i.test(url) ||
+      /mime_type=audio_(?:mp4|webm|aac)/i.test(url) ||
+      (BYTEDANCE_CDN_HOST_RE.test(getUrlHost(url)) && ct.startsWith('audio/')) ||
       (ct === 'audio/mp4' && !/\.m4a(?:$|\?)/i.test(url)))
   ) {
     return {
@@ -312,11 +326,17 @@ export function classifyResponse(
       isDashSplit: true,
     };
   }
-  if (DASH_SPLIT_VIDEO_RE.test(pathname) && (ct.startsWith('video/') || /\.mp4(?:$|\?)/i.test(url))) {
+  if (
+    DASH_SPLIT_VIDEO_RE.test(pathname) &&
+    (ct.startsWith('video/') ||
+      ct === 'application/octet-stream' ||
+      ct === '' ||
+      /\.mp4(?:$|\?)/i.test(url))
+  ) {
     return {
       kind: 'video',
       format: 'MP4',
-      contentType: ct || 'video/mp4',
+      contentType: ct && ct.startsWith('video/') ? ct : 'video/mp4',
       sizeBytes,
       isDashSplit: true,
     };
@@ -591,10 +611,46 @@ export function buildSniffedCandidatesFromEntries(
     }
   }
 
+  // Phase 5: ABR / Quality-Switch rescue for remaining unmatched explicit DASH video tracks
+  // (e.g. Douyin starts at 540P + audio at t=0, then upgrades to 720P/1080P at t=6s while keeping the same audio stream)
+  const stillUnmatchedExplicitVideos = allNonHlsVideos.filter(
+    (v) => v.isDashSplit && !matchedAudioByVideoKey.has(v.cleanKey),
+  );
+  if (stillUnmatchedExplicitVideos.length > 0 && dashAudios.length > 0) {
+    for (const v of stillUnmatchedExplicitVideos) {
+      const vFam = getHostFamily(v.url);
+      if (!vFam) continue;
+      const vMid = getEntryMediaId(v);
+      const vNd = getEntryNormDir(v);
+      let bestAudio: SniffedEntry | undefined;
+      let bestScore = Number.POSITIVE_INFINITY;
+      for (const a of dashAudios) {
+        if (getHostFamily(a.url) !== vFam) continue;
+        const aMid = getEntryMediaId(a);
+        if (vMid && aMid && vMid !== aMid) continue;
+        const aNd = getEntryNormDir(a);
+        if (vNd && aNd && vNd !== aNd) continue;
+        const activeDelta = Math.abs(a.lastActiveAt - v.lastActiveAt);
+        if (activeDelta > ABR_COACTIVE_MAX_DELTA_MS) continue;
+        // Prefer unclaimed audio tracks, then closest co-active timestamp
+        const score = activeDelta + (pairedAudioKeys.has(a.cleanKey) ? 500 : 0);
+        if (score < bestScore) {
+          bestScore = score;
+          bestAudio = a;
+        }
+      }
+      if (bestAudio) {
+        matchedAudioByVideoKey.set(v.cleanKey, bestAudio);
+        pairedAudioKeys.add(bestAudio.cleanKey);
+        dashVideoKeys.add(v.cleanKey);
+      }
+    }
+  }
+
   for (const v of allNonHlsVideos) {
     if (!dashVideoKeys.has(v.cleanKey)) continue;
     const matchedAudio = matchedAudioByVideoKey.get(v.cleanKey);
-    const stem = sanitizeFilename((pageTitle || 'sniffed_video').replace(/_哔哩哔哩_bilibili$/i, '').trim());
+    const stem = sanitizeFilename(cleanMediaTitleHint(pageTitle) || 'sniffed_video');
     out.push({
       id: `sniff_dash:${v.cleanKey}`,
       kind: 'video',
@@ -617,7 +673,7 @@ export function buildSniffedCandidatesFromEntries(
       if (gKey && masterGroups.has(gKey) && isLikelyHlsSubPlaylist(e.url)) {
         continue;
       }
-      const stem = sanitizeFilename((pageTitle || 'hls_media').trim());
+      const stem = sanitizeFilename(cleanMediaTitleHint(pageTitle) || 'hls_media');
       out.push({
         id: `sniff_hls:${e.cleanKey}`,
         kind: 'video',

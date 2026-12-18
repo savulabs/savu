@@ -23,10 +23,17 @@ describe('filename & path helpers', () => {
     expect(normalizeMediaUrl(raw)).toBe('https://cdn.example.com/photo.jpg?id=42');
   });
 
-  it('infers format and filename from URLs cleanly', () => {
+  it('infers format and filename from URLs cleanly and prefers title hint over generic DASH track names', () => {
     expect(inferFormatFromUrl('https://cdn.example.com/hero.webp?w=1200', 'image')).toBe('webp');
     expect(inferFormatFromUrl('https://cdn.example.com/stream/index.m3u8', 'video')).toBe('m3u8');
     expect(inferFilenameFromUrl('https://cdn.example.com/assets/banner_4k.png', 'image')).toBe('banner_4k.png');
+    expect(
+      inferFilenameFromUrl(
+        'https://v26-web.douyinvod.com/abc/media-video-hvc1',
+        'video',
+        '第11集：黑夜版100人躲猫猫！ - 抖音',
+      ),
+    ).toBe('第11集：黑夜版100人躲猫猫！.mp4');
   });
 
   it('converts WebP/AVIF extensions to PNG/JPG while keeping animated GIFs untouched', () => {

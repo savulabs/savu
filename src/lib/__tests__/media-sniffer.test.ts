@@ -205,4 +205,47 @@ describe('media-sniffer classification & grouping', () => {
     expect(cand1?.audioUrl).toBe(a1);
     expect(cand2?.audioUrl).toBeUndefined();
   });
+
+  it('pairs Douyin media-video-hvc1 and media-audio-und-mp4a across distinct TOS object hashes and ByteDance CDN hosts', () => {
+    const vUrl =
+      'https://v26-web.douyinvod.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/6758b001/video/tos/cn/tos-cn-ve-15/oA1111VideoHash/media-video-hvc1';
+    const aUrl =
+      'https://v9-web.zjcdn.com/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/6758b001/video/tos/cn/tos-cn-ve-15/oB2222AudioHash/media-audio-und-mp4a';
+
+    const entries = [
+      makeEntry(vUrl, 'video/mp4', 1000, 214_000_000, 1000),
+      makeEntry(aUrl, 'audio/mp4', 1120, 22_000_000, 1120),
+    ].filter((e): e is SniffedEntry => Boolean(e));
+
+    const candidates = buildSniffedCandidatesFromEntries(
+      entries,
+      '第11集：黑夜版100人躲猫猫！奖金10万元！ - 抖音',
+    );
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0].url).toBe(vUrl);
+    expect(candidates[0].audioUrl).toBe(aUrl);
+    expect(candidates[0].filename).toBe('第11集：黑夜版100人躲猫猫！奖金10万元！.mp4');
+  });
+
+  it('rescues audio pairing on Douyin ABR quality switch (540P -> 720P sharing the same active audio stream)', () => {
+    const v540 =
+      'https://v26-web.douyinvod.com/11111111111111111111111111111111/6758c001/video/tos/cn/tos-cn-ve-15/oA540Hash/media-video-hvc1';
+    const v720 =
+      'https://v26-web.douyinvod.com/22222222222222222222222222222222/6758c009/video/tos/cn/tos-cn-ve-15/oA720Hash/media-video-hvc1';
+    const aTrack =
+      'https://v3-web.douyinvod.com/33333333333333333333333333333333/6758c001/video/tos/cn/tos-cn-ve-15/oBAudioHash/media-audio-und-mp4a';
+
+    const entries = [
+      // 540P + audio start at t=1000
+      makeEntry(v540, 'video/mp4', 1200, 39_000_000, 1000),
+      // Audio keeps fetching chunks alongside 720P at t=8100
+      makeEntry(aTrack, 'audio/mp4', 8100, 22_000_000, 1050),
+      // Player upgrades to 720P at t=8000 (firstSeenAt gap > 4s, but co-active with audio!)
+      makeEntry(v720, 'video/mp4', 8200, 214_000_000, 8000),
+    ].filter((e): e is SniffedEntry => Boolean(e));
+
+    const candidates = buildSniffedCandidatesFromEntries(entries, '长视频测试 - 抖音');
+    const c720 = candidates.find((c) => c.url === v720);
+    expect(c720?.audioUrl).toBe(aTrack);
+  });
 });

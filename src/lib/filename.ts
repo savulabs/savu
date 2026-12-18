@@ -85,8 +85,27 @@ export function inferFormatFromUrl(url: string, kind: MediaKind): string {
   return 'mp3';
 }
 
+const GENERIC_MEDIA_STEM_RE =
+  /^(?:media[-_]?(?:video|audio)[a-z0-9_-]*|video[-_]?(?:only|track)?\d*|audio[-_]?(?:only|track)?\d*|stream\d*|index|master|playlist|play|manifest|default|download|file|clip|chunk\d*|seg(?:ment)?\d*|v\d+|o[a-z0-9]{16,}|[a-f0-9]{20,})$/i;
+
+const SITE_TITLE_SUFFIX_RE =
+  /(?:_哔哩哔哩_bilibili|\s*[-_|·]\s*(?:抖音|小红书|哔哩哔哩|bilibili|YouTube|X|Twitter))$/i;
+
+export function cleanMediaTitleHint(raw?: string): string {
+  if (!raw) return '';
+  return raw.replace(SITE_TITLE_SUFFIX_RE, '').replace(/\s+/g, ' ').trim();
+}
+
+export function isGenericMediaFilename(filename?: string): boolean {
+  if (!filename) return true;
+  const stem = filename.replace(/\.[a-z0-9]{2,5}$/i, '').trim();
+  if (!stem || stem.length < 3) return true;
+  return GENERIC_MEDIA_STEM_RE.test(stem);
+}
+
 export function inferFilenameFromUrl(url: string, kind: MediaKind, titleHint?: string): string {
   const ext = inferFormatFromUrl(url, kind);
+  const cleanedTitle = cleanMediaTitleHint(titleHint);
   try {
     const parsed = new URL(url);
     const parts = parsed.pathname.split('/').filter(Boolean);
@@ -94,12 +113,15 @@ export function inferFilenameFromUrl(url: string, kind: MediaKind, titleHint?: s
     if (last && last.length >= 3 && !last.includes('=')) {
       const decoded = decodeURIComponent(last);
       const hasExt = /\.[a-z0-9]{2,5}$/i.test(decoded);
-      return sanitizeFilename(hasExt ? decoded : `${decoded}.${ext}`);
+      const candidate = sanitizeFilename(hasExt ? decoded : `${decoded}.${ext}`);
+      if (!cleanedTitle || !isGenericMediaFilename(candidate)) {
+        return candidate;
+      }
     }
   } catch {
     // ignore
   }
-  const stem = sanitizeFilename(titleHint || `savu_${kind}_${Date.now()}`);
+  const stem = sanitizeFilename(cleanedTitle || `savu_${kind}_${Date.now()}`);
   return `${stem}.${ext}`;
 }
 

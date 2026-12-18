@@ -1,5 +1,12 @@
 import type { MediaCandidate } from '../types';
-import { inferFilenameFromUrl, inferFormatFromUrl, normalizeMediaUrl } from '../filename';
+import {
+  cleanMediaTitleHint,
+  inferFilenameFromUrl,
+  inferFormatFromUrl,
+  isGenericMediaFilename,
+  normalizeMediaUrl,
+  sanitizeFilename,
+} from '../filename';
 import { tr } from '../i18n';
 import { isStorePolicyRestrictedMediaUrl } from '../store-policy';
 import { extractAdapterVideos } from './video-adapters';
@@ -104,12 +111,22 @@ function extractContextualVideoTitle(video: HTMLVideoElement): string {
     const captionEl = slideRoot.querySelector<HTMLElement>(
       '[data-e2e="video-desc"], [data-e2e="detail-video-info"] h1, h1, h2',
     );
-    const caption = captionEl?.textContent?.replace(/\s+/g, ' ').trim();
+    const caption = cleanMediaTitleHint(captionEl?.textContent || '');
     if (caption && caption.length >= 2) {
-      return caption.slice(0, 60);
+      return caption.slice(0, 72);
     }
   }
-  return document.title;
+  // On single-video detail pages (e.g. douyin.com/video/<id>), the caption element often lives outside the player wrapper
+  if (/^\/video\/\d+/i.test(location.pathname)) {
+    const detailCaption = document.querySelector<HTMLElement>(
+      '[data-e2e="detail-video-info"] h1, [data-e2e="video-desc"], h1',
+    );
+    const text = cleanMediaTitleHint(detailCaption?.textContent || '');
+    if (text && text.length >= 2) {
+      return text.slice(0, 72);
+    }
+  }
+  return cleanMediaTitleHint(document.title) || document.title;
 }
 
 export interface HoverVideoResolution {
@@ -192,22 +209,28 @@ export function resolveHoverVideoCandidates(
   // Fallback to network-sniffed streams ranked by recency (lastActiveAt desc)
   if (sniffVideos.length > 0) {
     const singleStream = sniffVideos.length === 1;
-    const topStreams = sniffVideos.slice(0, 8).map((s) => ({
-      ...s,
-      filename:
-        titleHint && titleHint !== document.title
-          ? inferFilenameFromUrl(s.url, 'video', titleHint)
-          : s.filename,
-      // Only attach the hovered <video>'s thumbnail when there is 1 unambiguous stream;
-      // on multi-stream feeds (e.g. Douyin preload), avoid stamping the active slide's cover onto other videos.
-      previewUrl: singleStream ? s.previewUrl || preview : s.previewUrl,
-      // Only inherit DOM <video> resolution when there is 1 unambiguous stream (avoid stamping 1080P onto every stream)
-      width: s.width || (singleStream ? video.videoWidth || undefined : undefined),
-      height: s.height || (singleStream ? video.videoHeight || undefined : undefined),
-      durationSec:
-        s.durationSec ||
-        (singleStream && Number.isFinite(video.duration) ? Math.round(video.duration) : undefined),
-    }));
+    const cleanTitle = cleanMediaTitleHint(titleHint);
+    const topStreams = sniffVideos.slice(0, 8).map((s) => {
+      const extMatch = s.filename.match(/\.([a-z0-9]{2,5})$/i);
+      const ext = extMatch ? extMatch[1].toLowerCase() : 'mp4';
+      const preferredFilename =
+        cleanTitle && (cleanTitle !== cleanMediaTitleHint(document.title) || isGenericMediaFilename(s.filename))
+          ? `${sanitizeFilename(cleanTitle)}.${ext}`
+          : s.filename;
+      return {
+        ...s,
+        filename: preferredFilename,
+        // Only attach the hovered <video>'s thumbnail when there is 1 unambiguous stream;
+        // on multi-stream feeds (e.g. Douyin preload), avoid stamping the active slide's cover onto other videos.
+        previewUrl: singleStream ? s.previewUrl || preview : s.previewUrl,
+        // Only inherit DOM <video> resolution when there is 1 unambiguous stream (avoid stamping 1080P onto every stream)
+        width: s.width || (singleStream ? video.videoWidth || undefined : undefined),
+        height: s.height || (singleStream ? video.videoHeight || undefined : undefined),
+        durationSec:
+          s.durationSec ||
+          (singleStream && Number.isFinite(video.duration) ? Math.round(video.duration) : undefined),
+      };
+    });
     return {
       primary: topStreams[0],
       candidates: topStreams,
