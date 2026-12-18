@@ -1,7 +1,11 @@
 import { zipSync } from 'fflate';
 import {
   applyAutoSubdir,
+  cleanMediaTitleHint,
+  extractOriginalUrlStem,
   formatBytes,
+  formatMediaFilename,
+  inferFormatFromUrl,
   normalizeMediaUrl,
   sanitizeFilename,
 } from '../lib/filename';
@@ -145,8 +149,14 @@ export async function handleSaveHtml(payload: SaveHtmlPayload): Promise<SaveReco
   }
 }
 
-function buildScreenshotFileName(pageTitle: string, host: string, suffix: string): string {
-  const stem = sanitizeFilename((pageTitle || host || 'screenshot').slice(0, 48));
+function buildScreenshotFileName(
+  pageTitle: string,
+  host: string,
+  suffix: string,
+  stripHashtags = true,
+): string {
+  const cleaned = cleanMediaTitleHint(pageTitle, { stripHashtags, maxLength: 48 });
+  const stem = sanitizeFilename((cleaned || host || 'screenshot').slice(0, 48));
   const d = new Date();
   const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}${String(d.getSeconds()).padStart(2, '0')}`;
   return `${stem || 'screenshot'}_${suffix}_${stamp}.png`;
@@ -546,6 +556,76 @@ export async function handleSaveBatch(payload: {
   const settings = await getSettings();
   const batchId = `batch_${Date.now()}`;
   const convertMode = payload.convertMode ?? settings.imageConvertMode;
+  const cleanPage = cleanMediaTitleHint(payload.pageTitle, { stripHashtags: false });
+
+  // Pre-compute clean formatted names & auto-index colliding stems in the same batch (e.g. XHS multi-image note -> _01, _02)
+  const previewNames = payload.items.map((item) => {
+    if (item.customFilename) return item.filename;
+    const extMatch = item.filename.match(/\.([a-z0-9]{2,5})$/i);
+    const ext = extMatch?.[1]?.toLowerCase() || inferFormatFromUrl(item.url, item.kind);
+    const titleIsPageFallback =
+      item.kind === 'image' && (!item.titleHint || item.titleHint === cleanPage);
+    return formatMediaFilename(
+      {
+        url: item.url,
+        kind: item.kind,
+        ext,
+        titleHint: item.titleHint,
+        authorHint: item.authorHint,
+        pageUrl: payload.pageUrl,
+        pageTitle: payload.pageTitle,
+        originalNameHint: item.originalNameHint || extractOriginalUrlStem(item.url),
+        resolution: item.height ? `${item.height}P` : undefined,
+        titleIsPageFallback,
+      },
+      settings,
+    );
+  });
+  const nameCounts = new Map<string, number>();
+  for (const n of previewNames) {
+    const k = n.toLowerCase();
+    nameCounts.set(k, (nameCounts.get(k) || 0) + 1);
+  }
+  const hasIndexToken =
+    settings.filenameRule === 'custom' && /\{index\}/i.test(settings.customFilenameTemplate || '');
+  const seenByStem = new Map<string, number>();
+  const indexedBatchItems = payload.items.map((item, idx) => {
+    const k = previewNames[idx].toLowerCase();
+    const needsIndex = hasIndexToken || (nameCounts.get(k) || 0) > 1;
+    let batchIndex: number | undefined;
+    if (needsIndex) {
+      if (hasIndexToken) {
+        batchIndex = idx + 1;
+      } else {
+        const next = (seenByStem.get(k) || 0) + 1;
+        seenByStem.set(k, next);
+        batchIndex = next;
+      }
+    }
+    const extMatch = item.filename.match(/\.([a-z0-9]{2,5})$/i);
+    const ext = extMatch?.[1]?.toLowerCase() || inferFormatFromUrl(item.url, item.kind);
+    const titleIsPageFallback =
+      item.kind === 'image' && (!item.titleHint || item.titleHint === cleanPage);
+    const resolvedName = item.customFilename
+      ? item.filename
+      : formatMediaFilename(
+          {
+            url: item.url,
+            kind: item.kind,
+            ext,
+            titleHint: item.titleHint,
+            authorHint: item.authorHint,
+            pageUrl: payload.pageUrl,
+            pageTitle: payload.pageTitle,
+            originalNameHint: item.originalNameHint || extractOriginalUrlStem(item.url),
+            resolution: item.height ? `${item.height}P` : undefined,
+            titleIsPageFallback,
+            batchIndex,
+          },
+          settings,
+        );
+    return { item: { ...item, filename: resolvedName }, batchIndex };
+  });
 
   if (
     payload.target.storageKind === 'local' &&
@@ -577,7 +657,7 @@ export async function handleSaveBatch(payload: {
 
     incrementActiveTasks();
     try {
-      for (const item of payload.items) {
+      for (const { item } of indexedBatchItems) {
         try {
           if (item.requiresMux) {
             throw new Error(tr('rt.dashNoZip'));
@@ -670,19 +750,20 @@ export async function handleSaveBatch(payload: {
 
   const results: SaveRecord[] = [];
   const concurrency = 3;
-  const queue = [...payload.items];
+  const queue = [...indexedBatchItems];
   const workers = Array.from({ length: Math.min(concurrency, queue.length) }, async () => {
     while (queue.length > 0) {
-      const item = queue.shift();
-      if (!item) break;
+      const entry = queue.shift();
+      if (!entry) break;
       const rec = await handleSaveMedia({
-        candidate: item,
+        candidate: entry.item,
         target: payload.target,
         entryPoint: payload.entryPoint ?? 'batch',
         pageUrl: payload.pageUrl,
         pageTitle: payload.pageTitle,
         convertMode,
         batchId,
+        batchIndex: entry.batchIndex,
       });
       results.push(rec);
     }

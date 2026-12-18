@@ -1,4 +1,9 @@
-import { cleanMediaTitleHint, inferFilenameFromUrl, sanitizeFilename } from '../filename';
+import {
+  cleanMediaTitleHint,
+  extractOriginalUrlStem,
+  inferFilenameFromUrl,
+  sanitizeFilename,
+} from '../filename';
 import { tr } from '../i18n';
 import { isStorePolicyRestrictedMediaUrl } from '../store-policy';
 import type { MediaCandidate } from '../types';
@@ -647,16 +652,21 @@ export function buildSniffedCandidatesFromEntries(
     }
   }
 
+  const cleanedPageTitle = cleanMediaTitleHint(pageTitle);
+
   for (const v of allNonHlsVideos) {
     if (!dashVideoKeys.has(v.cleanKey)) continue;
     const matchedAudio = matchedAudioByVideoKey.get(v.cleanKey);
-    const stem = sanitizeFilename(cleanMediaTitleHint(pageTitle) || 'sniffed_video');
+    const origStem = extractOriginalUrlStem(v.url);
+    const stem = sanitizeFilename(cleanedPageTitle || 'sniffed_video');
     out.push({
       id: `sniff_dash:${v.cleanKey}`,
       kind: 'video',
       url: v.url,
       audioUrl: matchedAudio?.url,
       filename: `${stem || 'sniffed_video'}.mp4`,
+      titleHint: cleanedPageTitle || undefined,
+      originalNameHint: origStem || undefined,
       format: 'DASH',
       sizeBytes: (v.sizeBytes ?? 0) + (matchedAudio?.sizeBytes ?? 0) || undefined,
       qualityLabel: matchedAudio ? tr('rt.labelDashMux') : tr('rt.labelVideoOnly'),
@@ -668,17 +678,20 @@ export function buildSniffedCandidatesFromEntries(
   for (const e of entries) {
     if (dashVideoKeys.has(e.cleanKey)) continue;
     if (e.isDashSplit && e.kind === 'audio' && pairedAudioKeys.has(e.cleanKey)) continue;
+    const origStem = extractOriginalUrlStem(e.url);
     if (e.isM3u8) {
       const gKey = extractHlsGroupKey(e.url);
       if (gKey && masterGroups.has(gKey) && isLikelyHlsSubPlaylist(e.url)) {
         continue;
       }
-      const stem = sanitizeFilename(cleanMediaTitleHint(pageTitle) || 'hls_media');
+      const stem = sanitizeFilename(cleanedPageTitle || 'hls_media');
       out.push({
         id: `sniff_hls:${e.cleanKey}`,
         kind: 'video',
         url: e.url,
         filename: `${stem || 'hls_media'}.mp4`,
+        titleHint: cleanedPageTitle || undefined,
+        originalNameHint: origStem || undefined,
         format: 'HLS',
         sizeBytes: e.sizeBytes,
         qualityLabel: tr('rt.labelHlsStream'),
@@ -692,7 +705,9 @@ export function buildSniffedCandidatesFromEntries(
       id: `sniff:${e.kind}:${e.cleanKey}`,
       kind: e.kind,
       url: e.url,
-      filename: inferFilenameFromUrl(e.url, e.kind, pageTitle),
+      filename: inferFilenameFromUrl(e.url, e.kind, cleanedPageTitle || undefined),
+      titleHint: cleanedPageTitle || undefined,
+      originalNameHint: origStem || undefined,
       format: e.format,
       sizeBytes: e.sizeBytes,
       qualityLabel: e.kind === 'video' ? tr('rt.labelSniffedVideo') : tr('rt.labelSniffedAudio'),

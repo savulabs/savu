@@ -19,6 +19,7 @@ import { isRemoteStorageProfile } from '../lib/cloud/registry';
 import { normalizeMediaUrl } from '../lib/filename';
 import { getStorageDisplayName, resolveLocale, setActiveRuntimeLocale, t } from '../lib/i18n';
 import { captureStandaloneHtmlSnapshot } from '../lib/media/html-snapshot';
+import { extractPageContext } from '../lib/media/context-extractor';
 import {
   buildImageCandidate,
   getPageVideoPosterUrl,
@@ -747,7 +748,9 @@ export default defineContentScript({
           if (hoveredVideoEl) {
             cachedSniffed.ts = 0; // force fresh recency-ranked stream lookup on click
             const freshSniffed = await getSniffedForSelf();
-            resolved = resolveHoverVideoCandidates(hoveredVideoEl, freshSniffed) ?? resolved;
+            resolved =
+              resolveHoverVideoCandidates(hoveredVideoEl, freshSniffed, cached?.settings) ??
+              resolved;
           }
           const alwaysConfirm = Boolean(cached?.settings.videoConfirmBeforeSave);
           if (resolved && (alwaysConfirm || resolved.ambiguous)) {
@@ -776,7 +779,9 @@ export default defineContentScript({
           if (hoveredVideoEl) {
             cachedSniffed.ts = 0;
             const freshSniffed = await getSniffedForSelf();
-            resolved = resolveHoverVideoCandidates(hoveredVideoEl, freshSniffed) ?? resolved;
+            resolved =
+              resolveHoverVideoCandidates(hoveredVideoEl, freshSniffed, cached?.settings) ??
+              resolved;
           }
           const alwaysConfirm = Boolean(cached?.settings.videoConfirmBeforeSave);
           if (resolved && (alwaysConfirm || resolved.ambiguous)) {
@@ -856,10 +861,10 @@ export default defineContentScript({
           const minW = cached.settings.hoverMinWidth;
           const minH = cached.settings.hoverMinHeight;
           hoverShowTimer = window.setTimeout(async () => {
-            let resolved = resolveHoverVideoCandidates(hoveredVideo);
+            let resolved = resolveHoverVideoCandidates(hoveredVideo, [], cached?.settings);
             if (!resolved) {
               const sniffed = await getSniffedForSelf();
-              resolved = resolveHoverVideoCandidates(hoveredVideo, sniffed);
+              resolved = resolveHoverVideoCandidates(hoveredVideo, sniffed, cached?.settings);
             }
             if (resolved) {
               activeMediaEl = hoveredVideo;
@@ -874,7 +879,7 @@ export default defineContentScript({
                 ? target
                 : findImageUnderPoint(hostEl, clientX, clientY, target, minW, minH);
             if (fallbackImg) {
-              const cand = buildImageCandidate(fallbackImg);
+              const cand = buildImageCandidate(fallbackImg, cached?.settings);
               if (!cand) return;
               activeMediaEl = fallbackImg;
               renderHoverPill(cand);
@@ -901,7 +906,7 @@ export default defineContentScript({
 
           if (hoverShowTimer) window.clearTimeout(hoverShowTimer);
           hoverShowTimer = window.setTimeout(() => {
-            const cand = buildImageCandidate(hoveredImg);
+            const cand = buildImageCandidate(hoveredImg, cached?.settings);
             if (!cand) return;
             activeMediaEl = hoveredImg;
             renderHoverPill(cand);
@@ -1296,8 +1301,10 @@ export default defineContentScript({
           minWidth: minW,
           minHeight: minH,
           includeSmall: Boolean(msg.payload?.includeSmall),
+          namingSettings: cached?.settings,
         });
         const pagePoster = getPageVideoPosterUrl(document);
+        const pageContext = extractPageContext(document, location.href);
         const domMediaUrls = items.filter((i) => i.kind !== 'image').map((i) => normalizeMediaUrl(i.url));
         chrome.runtime
           .sendMessage({
@@ -1309,6 +1316,7 @@ export default defineContentScript({
           ok: true,
           items,
           pagePoster,
+          pageContext,
           pageUrl: location.href,
           pageTitle: document.title,
         });

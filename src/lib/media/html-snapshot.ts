@@ -1,4 +1,5 @@
-import { sanitizeFilename } from '../filename';
+import { cleanMediaTitleHint, extractShortSiteName, sanitizeFilename } from '../filename';
+import { extractPageContext } from './context-extractor';
 
 /**
  * Serializes the current DOM into a clean standalone HTML file snapshot.
@@ -64,7 +65,10 @@ export function captureStandaloneHtmlSnapshot(
   const metaComment = `<!-- Saved by Savu from ${pageUrl} at ${new Date().toISOString()} -->\n`;
   const htmlContent = `<!doctype html>\n${metaComment}${clone.outerHTML}`;
   const dateStamp = new Date().toISOString().slice(0, 10);
-  const filename = `${sanitizeFilename(doc.title || 'webpage')}_${dateStamp}.html`;
+  const pageCtx = extractPageContext(doc, pageUrl);
+  const titleStem =
+    cleanMediaTitleHint(pageCtx.title || doc.title) || extractShortSiteName(pageUrl) || 'webpage';
+  const filename = `${sanitizeFilename(titleStem)}_${dateStamp}.html`;
 
   return { htmlContent, filename };
 }

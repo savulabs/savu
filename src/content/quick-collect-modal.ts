@@ -1,5 +1,10 @@
-import { normalizeMediaUrl } from '../lib/filename';
+import {
+  extractOriginalUrlStem,
+  formatMediaFilename,
+  normalizeMediaUrl,
+} from '../lib/filename';
 import { t } from '../lib/i18n';
+import { extractPageContext } from '../lib/media/context-extractor';
 import { scanPageMedia } from '../lib/media/media-detector';
 import type { MediaCandidate, SaveRecord } from '../lib/types';
 import type { ContentCtx } from './context';
@@ -11,15 +16,44 @@ export async function openInPageQuickCollectModal(ctx: ContentCtx) {
   const cached = ctx.getCached();
   const minW = cached?.settings.hoverMinWidth ?? 120;
   const minH = cached?.settings.hoverMinHeight ?? 120;
-  const domItems = scanPageMedia({ minWidth: minW, minHeight: minH, includeSmall: false });
+  const domItems = scanPageMedia({
+    minWidth: minW,
+    minHeight: minH,
+    includeSmall: false,
+    namingSettings: cached?.settings,
+  });
   const sniffedItems = await ctx.getSniffedForSelf();
+  const pageContext = extractPageContext(document, location.href);
   const seenUrls = new Set(domItems.map((i) => normalizeMediaUrl(i.url)));
   const items: MediaCandidate[] = [...domItems];
   for (const s of sniffedItems) {
     const key = normalizeMediaUrl(s.url);
     if (!seenUrls.has(key)) {
       seenUrls.add(key);
-      items.push(s);
+      const origStem = s.originalNameHint || extractOriginalUrlStem(s.url);
+      const extMatch = s.filename.match(/\.([a-z0-9]{2,5})$/i);
+      const ext = extMatch ? extMatch[1].toLowerCase() : s.kind === 'audio' ? 'mp3' : 'mp4';
+      items.push({
+        ...s,
+        filename: formatMediaFilename(
+          {
+            url: s.url,
+            kind: s.kind,
+            ext,
+            titleHint: pageContext.title || s.titleHint,
+            authorHint: pageContext.author || s.authorHint,
+            pageUrl: location.href,
+            pageTitle: document.title,
+            originalNameHint: origStem,
+            resolution: s.height ? `${s.height}P` : undefined,
+            titleIsPageFallback: pageContext.titleIsPageFallback,
+          },
+          cached?.settings,
+        ),
+        titleHint: pageContext.title || s.titleHint,
+        authorHint: pageContext.author || s.authorHint,
+        originalNameHint: origStem || undefined,
+      });
     }
   }
 

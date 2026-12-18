@@ -680,7 +680,11 @@ export function openVideoConfirmModal(
     const cleanStem = sanitizeFilename(nameInput.value.trim());
     const finalFilename = cleanStem ? `${cleanStem}${ext}` : cur.filename;
     closeModal();
-    ctx.saveCandidate({ ...cur, filename: finalFilename }, chosenTarget, 'hover');
+    ctx.saveCandidate(
+      { ...cur, filename: finalFilename, customFilename: true },
+      chosenTarget,
+      'hover',
+    );
   };
 
   btnConfirm.onclick = submitSave;

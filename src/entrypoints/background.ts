@@ -36,7 +36,12 @@ import {
 } from '../background/save-page';
 import { ensureUploadInterceptMainHook } from '../background/upload-intercept';
 import { getCloudProviderByAuthMessage } from '../lib/cloud/registry';
-import { sanitizeFilename } from '../lib/filename';
+import {
+  extractOriginalUrlStem,
+  inferFilenameFromUrl,
+  inferFormatFromUrl,
+  sanitizeFilename,
+} from '../lib/filename';
 import { resolveLocale, setActiveRuntimeLocale, t, tr } from '../lib/i18n';
 import { type HlsManifestMeta, parseHlsManifestMeta } from '../lib/media/hls-meta';
 import { getSniffedCandidatesForTab, initMediaSniffer } from '../lib/media/media-sniffer';
@@ -240,18 +245,19 @@ export default defineBackground(() => {
       const def = await getDefaultStorage();
       const mediaKind =
         info.mediaType === 'video' ? 'video' : info.mediaType === 'audio' ? 'audio' : 'image';
-      const defaultExt = mediaKind === 'video' ? 'mp4' : mediaKind === 'audio' ? 'mp3' : 'png';
+      const inferredFmt = inferFormatFromUrl(info.srcUrl, mediaKind);
+      const origStem = extractOriginalUrlStem(info.srcUrl);
       await handleSaveMedia({
         candidate: {
           id: `ctx:${info.srcUrl}`,
           kind: mediaKind,
           url: info.srcUrl,
-          filename: sanitizeFilename(
-            info.srcUrl.split('/').pop()?.split('?')[0] || `savu_${mediaKind}.${defaultExt}`,
-          ),
-          format: (
-            info.srcUrl.match(/\.([a-z0-9]{2,5})(?:$|\?)/i)?.[1] || defaultExt
-          ).toUpperCase(),
+          filename: inferFilenameFromUrl(info.srcUrl, mediaKind, tab.title || undefined, {
+            pageUrl: tab.url,
+            titleIsPageFallback: mediaKind === 'image',
+          }),
+          originalNameHint: origStem || undefined,
+          format: inferredFmt.toUpperCase(),
         },
         target: {
           storageId: def.id,

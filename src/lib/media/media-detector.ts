@@ -1,20 +1,21 @@
 import type { MediaCandidate } from '../types';
 import {
-  cleanMediaTitleHint,
-  inferFilenameFromUrl,
+  extractOriginalUrlStem,
+  formatMediaFilename,
   inferFormatFromUrl,
-  isGenericMediaFilename,
   normalizeMediaUrl,
-  sanitizeFilename,
+  type FilenameRuleSettings,
 } from '../filename';
 import { tr } from '../i18n';
 import { isStorePolicyRestrictedMediaUrl } from '../store-policy';
+import { extractMediaContext } from './context-extractor';
 import { extractAdapterVideos } from './video-adapters';
 
 export interface ScanOptions {
   minWidth: number;
   minHeight: number;
   includeSmall?: boolean;
+  namingSettings?: Partial<FilenameRuleSettings>;
 }
 
 export function isHttpUrl(url: string | null | undefined): url is string {
@@ -102,33 +103,6 @@ export function getPageVideoPosterUrl(doc: Document): string | undefined {
   return normalizeHttpUrl(metaCover);
 }
 
-function extractContextualVideoTitle(video: HTMLVideoElement): string {
-  // On feed sites like Douyin, read the active slide's caption instead of generic page title
-  const slideRoot =
-    video.closest('[data-e2e="feed-active-video"], .swiper-slide-active, article, [role="article"]') ||
-    video.parentElement?.parentElement;
-  if (slideRoot) {
-    const captionEl = slideRoot.querySelector<HTMLElement>(
-      '[data-e2e="video-desc"], [data-e2e="detail-video-info"] h1, h1, h2',
-    );
-    const caption = cleanMediaTitleHint(captionEl?.textContent || '');
-    if (caption && caption.length >= 2) {
-      return caption.slice(0, 72);
-    }
-  }
-  // On single-video detail pages (e.g. douyin.com/video/<id>), the caption element often lives outside the player wrapper
-  if (/^\/video\/\d+/i.test(location.pathname)) {
-    const detailCaption = document.querySelector<HTMLElement>(
-      '[data-e2e="detail-video-info"] h1, [data-e2e="video-desc"], h1',
-    );
-    const text = cleanMediaTitleHint(detailCaption?.textContent || '');
-    if (text && text.length >= 2) {
-      return text.slice(0, 72);
-    }
-  }
-  return cleanMediaTitleHint(document.title) || document.title;
-}
-
 export interface HoverVideoResolution {
   primary: MediaCandidate;
   candidates: MediaCandidate[];
@@ -145,10 +119,11 @@ export interface HoverVideoResolution {
 export function resolveHoverVideoCandidates(
   video: HTMLVideoElement,
   sniffedCandidates: MediaCandidate[] = [],
+  namingSettings?: Partial<FilenameRuleSettings>,
 ): HoverVideoResolution | null {
   if (isStorePolicyRestrictedMediaUrl(location.href)) return null;
   const preview = findVideoPreviewUrl(video) || getPageVideoPosterUrl(document);
-  const titleHint = extractContextualVideoTitle(video);
+  const mediaCtx = extractMediaContext(document, location.href, video);
   const directSrc =
     video.currentSrc ||
     video.src ||
@@ -162,17 +137,36 @@ export function resolveHoverVideoCandidates(
 
   if (isHttpUrl(directSrc)) {
     const fmt = inferFormatFromUrl(directSrc, 'video');
+    const origStem = extractOriginalUrlStem(directSrc);
+    const resLabel = video.videoHeight ? `${video.videoHeight}P` : undefined;
     const primary: MediaCandidate = {
       id: `video:${directSrc}`,
       kind: 'video',
       url: directSrc,
       previewUrl: preview,
-      filename: inferFilenameFromUrl(directSrc, 'video', titleHint),
+      filename: formatMediaFilename(
+        {
+          url: directSrc,
+          kind: 'video',
+          ext: fmt,
+          titleHint: mediaCtx.title,
+          authorHint: mediaCtx.author,
+          pageUrl: location.href,
+          pageTitle: document.title,
+          originalNameHint: origStem,
+          resolution: resLabel,
+          titleIsPageFallback: mediaCtx.titleIsPageFallback,
+        },
+        namingSettings,
+      ),
+      titleHint: mediaCtx.title,
+      authorHint: mediaCtx.author,
+      originalNameHint: origStem || undefined,
       format: fmt.toUpperCase(),
       width: video.videoWidth || undefined,
       height: video.videoHeight || undefined,
       durationSec: Number.isFinite(video.duration) ? Math.round(video.duration) : undefined,
-      qualityLabel: video.videoHeight ? `${video.videoHeight}P` : tr('rt.labelFullVideo'),
+      qualityLabel: resLabel || tr('rt.labelFullVideo'),
     };
     const seen = new Set<string>([normalizeMediaUrl(directSrc)]);
     const extras: MediaCandidate[] = [];
@@ -180,7 +174,31 @@ export function resolveHoverVideoCandidates(
       const k = normalizeMediaUrl(s.url);
       if (!seen.has(k)) {
         seen.add(k);
-        extras.push({ ...s, previewUrl: s.previewUrl || preview });
+        const sOrig = s.originalNameHint || extractOriginalUrlStem(s.url);
+        const extMatch = s.filename.match(/\.([a-z0-9]{2,5})$/i);
+        const sExt = extMatch ? extMatch[1].toLowerCase() : 'mp4';
+        extras.push({
+          ...s,
+          filename: formatMediaFilename(
+            {
+              url: s.url,
+              kind: 'video',
+              ext: sExt,
+              titleHint: mediaCtx.title || s.titleHint,
+              authorHint: mediaCtx.author || s.authorHint,
+              pageUrl: location.href,
+              pageTitle: document.title,
+              originalNameHint: sOrig,
+              resolution: s.height ? `${s.height}P` : undefined,
+              titleIsPageFallback: mediaCtx.titleIsPageFallback,
+            },
+            namingSettings,
+          ),
+          titleHint: mediaCtx.title || s.titleHint,
+          authorHint: mediaCtx.author || s.authorHint,
+          originalNameHint: sOrig || undefined,
+          previewUrl: s.previewUrl || preview,
+        });
       }
       if (extras.length >= 5) break;
     }
@@ -193,7 +211,7 @@ export function resolveHoverVideoCandidates(
 
   // MSE / blob: video — try site adapter first (e.g. Bilibili 1080P H.264 DASH).
   // Pass `video` so feed-site DOM adapters never grab an unrelated slide's <video>.
-  const adapterVideos = extractAdapterVideos(document, location.href, video);
+  const adapterVideos = extractAdapterVideos(document, location.href, video, namingSettings);
   if (adapterVideos.length > 0) {
     const enriched = adapterVideos.map((v) => ({
       ...v,
@@ -209,23 +227,38 @@ export function resolveHoverVideoCandidates(
   // Fallback to network-sniffed streams ranked by recency (lastActiveAt desc)
   if (sniffVideos.length > 0) {
     const singleStream = sniffVideos.length === 1;
-    const cleanTitle = cleanMediaTitleHint(titleHint);
     const topStreams = sniffVideos.slice(0, 8).map((s) => {
       const extMatch = s.filename.match(/\.([a-z0-9]{2,5})$/i);
       const ext = extMatch ? extMatch[1].toLowerCase() : 'mp4';
-      const preferredFilename =
-        cleanTitle && (cleanTitle !== cleanMediaTitleHint(document.title) || isGenericMediaFilename(s.filename))
-          ? `${sanitizeFilename(cleanTitle)}.${ext}`
-          : s.filename;
+      const origStem = s.originalNameHint || extractOriginalUrlStem(s.url);
+      const height = s.height || (singleStream ? video.videoHeight || undefined : undefined);
+      const preferredFilename = formatMediaFilename(
+        {
+          url: s.url,
+          kind: 'video',
+          ext,
+          titleHint: mediaCtx.title || s.titleHint,
+          authorHint: mediaCtx.author || s.authorHint,
+          pageUrl: location.href,
+          pageTitle: document.title,
+          originalNameHint: origStem,
+          resolution: height ? `${height}P` : undefined,
+          titleIsPageFallback: mediaCtx.titleIsPageFallback,
+        },
+        namingSettings,
+      );
       return {
         ...s,
         filename: preferredFilename,
+        titleHint: mediaCtx.title || s.titleHint,
+        authorHint: mediaCtx.author || s.authorHint,
+        originalNameHint: origStem || undefined,
         // Only attach the hovered <video>'s thumbnail when there is 1 unambiguous stream;
         // on multi-stream feeds (e.g. Douyin preload), avoid stamping the active slide's cover onto other videos.
         previewUrl: singleStream ? s.previewUrl || preview : s.previewUrl,
         // Only inherit DOM <video> resolution when there is 1 unambiguous stream (avoid stamping 1080P onto every stream)
         width: s.width || (singleStream ? video.videoWidth || undefined : undefined),
-        height: s.height || (singleStream ? video.videoHeight || undefined : undefined),
+        height,
         durationSec:
           s.durationSec ||
           (singleStream && Number.isFinite(video.duration) ? Math.round(video.duration) : undefined),
@@ -245,8 +278,9 @@ export function resolveHoverVideoCandidates(
 export function buildVideoCandidate(
   video: HTMLVideoElement,
   sniffedCandidates: MediaCandidate[] = [],
+  namingSettings?: Partial<FilenameRuleSettings>,
 ): MediaCandidate | null {
-  return resolveHoverVideoCandidates(video, sniffedCandidates)?.primary ?? null;
+  return resolveHoverVideoCandidates(video, sniffedCandidates, namingSettings)?.primary ?? null;
 }
 
 /** Semantic check: exclude obvious header logos, button icons, tiny avatars */
@@ -282,19 +316,43 @@ export function isEligibleHoverImage(
   return true;
 }
 
-export function buildImageCandidate(img: HTMLImageElement): MediaCandidate | null {
+export function buildImageCandidate(
+  img: HTMLImageElement,
+  namingSettings?: Partial<FilenameRuleSettings>,
+): MediaCandidate | null {
   const url = img.currentSrc || img.src;
   if (!isHttpUrl(url)) return null;
   const fmt = inferFormatFromUrl(url, 'image');
+  const mediaCtx = extractMediaContext(document, location.href, img);
+  const origStem = extractOriginalUrlStem(url);
+  const width = img.naturalWidth || Math.round(img.getBoundingClientRect().width);
+  const height = img.naturalHeight || Math.round(img.getBoundingClientRect().height);
   return {
     id: `img:${url}`,
     kind: 'image',
     url,
     previewUrl: url,
-    filename: inferFilenameFromUrl(url, 'image', img.alt || document.title),
+    filename: formatMediaFilename(
+      {
+        url,
+        kind: 'image',
+        ext: fmt,
+        titleHint: mediaCtx.title,
+        authorHint: mediaCtx.author,
+        pageUrl: location.href,
+        pageTitle: document.title,
+        originalNameHint: origStem,
+        resolution: width && height ? `${width}x${height}` : undefined,
+        titleIsPageFallback: mediaCtx.titleIsPageFallback,
+      },
+      namingSettings,
+    ),
+    titleHint: mediaCtx.title,
+    authorHint: mediaCtx.author,
+    originalNameHint: origStem || undefined,
     format: fmt.toUpperCase(),
-    width: img.naturalWidth || Math.round(img.getBoundingClientRect().width),
-    height: img.naturalHeight || Math.round(img.getBoundingClientRect().height),
+    width,
+    height,
     isSmallOrDecorative: isLikelyDecorativeImage(img),
   };
 }
@@ -302,10 +360,11 @@ export function buildImageCandidate(img: HTMLImageElement): MediaCandidate | nul
 export function scanPageMedia(options: ScanOptions): MediaCandidate[] {
   const dedup = new Map<string, MediaCandidate>();
   const restrictStreamMedia = isStorePolicyRestrictedMediaUrl(location.href);
+  const namingSettings = options.namingSettings;
 
   // 1. Site-specific & generic video adapters first (higher priority)
   if (!restrictStreamMedia) {
-    for (const vid of extractAdapterVideos(document, location.href)) {
+    for (const vid of extractAdapterVideos(document, location.href, undefined, namingSettings)) {
       if (isStorePolicyRestrictedMediaUrl(vid.url)) continue;
       const key = `${vid.kind}:${vid.url}`;
       if (!dedup.has(key)) dedup.set(key, vid);
@@ -327,12 +386,31 @@ export function scanPageMedia(options: ScanOptions): MediaCandidate[] {
     const key = `image:${url}`;
     if (!dedup.has(key)) {
       const fmt = inferFormatFromUrl(url, 'image');
+      const mediaCtx = extractMediaContext(document, location.href, img);
+      const origStem = extractOriginalUrlStem(url);
       dedup.set(key, {
         id: key,
         kind: 'image',
         url,
         previewUrl: url,
-        filename: inferFilenameFromUrl(url, 'image', img.alt || document.title),
+        filename: formatMediaFilename(
+          {
+            url,
+            kind: 'image',
+            ext: fmt,
+            titleHint: mediaCtx.title,
+            authorHint: mediaCtx.author,
+            pageUrl: location.href,
+            pageTitle: document.title,
+            originalNameHint: origStem,
+            resolution: w && h ? `${w}x${h}` : undefined,
+            titleIsPageFallback: mediaCtx.titleIsPageFallback,
+          },
+          namingSettings,
+        ),
+        titleHint: mediaCtx.title,
+        authorHint: mediaCtx.author,
+        originalNameHint: origStem || undefined,
         format: fmt.toUpperCase(),
         width: w,
         height: h,
@@ -345,34 +423,73 @@ export function scanPageMedia(options: ScanOptions): MediaCandidate[] {
   const videos = document.querySelectorAll<HTMLVideoElement>('video');
   videos.forEach((video) => {
     const src = video.currentSrc || video.src || video.querySelector('source')?.src;
+    const mediaCtx = extractMediaContext(document, location.href, video);
     if (!restrictStreamMedia && isHttpUrl(src) && !isStorePolicyRestrictedMediaUrl(src)) {
       const key = `video:${src}`;
       if (!dedup.has(key)) {
         const fmt = inferFormatFromUrl(src, 'video');
+        const origStem = extractOriginalUrlStem(src);
+        const resLabel = video.videoHeight ? `${video.videoHeight}P` : undefined;
         dedup.set(key, {
           id: key,
           kind: 'video',
           url: src,
           previewUrl: findVideoPreviewUrl(video),
-          filename: inferFilenameFromUrl(src, 'video', document.title),
+          filename: formatMediaFilename(
+            {
+              url: src,
+              kind: 'video',
+              ext: fmt,
+              titleHint: mediaCtx.title,
+              authorHint: mediaCtx.author,
+              pageUrl: location.href,
+              pageTitle: document.title,
+              originalNameHint: origStem,
+              resolution: resLabel,
+              titleIsPageFallback: mediaCtx.titleIsPageFallback,
+            },
+            namingSettings,
+          ),
+          titleHint: mediaCtx.title,
+          authorHint: mediaCtx.author,
+          originalNameHint: origStem || undefined,
           format: fmt.toUpperCase(),
           width: video.videoWidth || undefined,
           height: video.videoHeight || undefined,
           durationSec: Number.isFinite(video.duration) ? Math.round(video.duration) : undefined,
-          qualityLabel: video.videoHeight ? `${video.videoHeight}P` : tr('rt.labelFullVideo'),
+          qualityLabel: resLabel || tr('rt.labelFullVideo'),
         });
       }
     }
     if (isHttpUrl(video.poster)) {
       const pKey = `image:${video.poster}`;
       if (!dedup.has(pKey)) {
+        const pFmt = inferFormatFromUrl(video.poster, 'image');
+        const pOrig = extractOriginalUrlStem(video.poster);
+        const posterTitle = mediaCtx.title ? `${mediaCtx.title}_poster` : undefined;
         dedup.set(pKey, {
           id: pKey,
           kind: 'image',
           url: video.poster,
           previewUrl: video.poster,
-          filename: inferFilenameFromUrl(video.poster, 'image', `${document.title}_poster`),
-          format: inferFormatFromUrl(video.poster, 'image').toUpperCase(),
+          filename: formatMediaFilename(
+            {
+              url: video.poster,
+              kind: 'image',
+              ext: pFmt,
+              titleHint: posterTitle,
+              authorHint: mediaCtx.author,
+              pageUrl: location.href,
+              pageTitle: document.title,
+              originalNameHint: pOrig,
+              titleIsPageFallback: !posterTitle,
+            },
+            namingSettings,
+          ),
+          titleHint: posterTitle,
+          authorHint: mediaCtx.author,
+          originalNameHint: pOrig || undefined,
+          format: pFmt.toUpperCase(),
         });
       }
     }
@@ -386,12 +503,31 @@ export function scanPageMedia(options: ScanOptions): MediaCandidate[] {
       if (isHttpUrl(src) && !isStorePolicyRestrictedMediaUrl(src)) {
         const key = `audio:${src}`;
         if (!dedup.has(key)) {
+          const aFmt = inferFormatFromUrl(src, 'audio');
+          const aCtx = extractMediaContext(document, location.href, audio);
+          const aOrig = extractOriginalUrlStem(src);
           dedup.set(key, {
             id: key,
             kind: 'audio',
             url: src,
-            filename: inferFilenameFromUrl(src, 'audio', document.title),
-            format: inferFormatFromUrl(src, 'audio').toUpperCase(),
+            filename: formatMediaFilename(
+              {
+                url: src,
+                kind: 'audio',
+                ext: aFmt,
+                titleHint: aCtx.title,
+                authorHint: aCtx.author,
+                pageUrl: location.href,
+                pageTitle: document.title,
+                originalNameHint: aOrig,
+                titleIsPageFallback: aCtx.titleIsPageFallback,
+              },
+              namingSettings,
+            ),
+            titleHint: aCtx.title,
+            authorHint: aCtx.author,
+            originalNameHint: aOrig || undefined,
+            format: aFmt.toUpperCase(),
             durationSec: Number.isFinite(audio.duration) ? Math.round(audio.duration) : undefined,
           });
         }

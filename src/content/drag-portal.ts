@@ -198,7 +198,7 @@ export function createDragPortalController(
             findImageUnderPoint(ctx.hostEl, e.clientX, e.clientY, target, minW, minH);
       if (!img) return;
       if (!isEligibleHoverImage(img, minW, minH)) return;
-      const cand = buildImageCandidate(img);
+      const cand = buildImageCandidate(img, cached?.settings);
       if (!cand) return;
       // Always record the dragged image for Side Panel folder drop targets
       try {

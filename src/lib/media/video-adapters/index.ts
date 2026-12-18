@@ -1,6 +1,11 @@
 import type { MediaCandidate } from '../../types';
-import { sanitizeFilename } from '../../filename';
+import {
+  extractOriginalUrlStem,
+  formatMediaFilename,
+  type FilenameRuleSettings,
+} from '../../filename';
 import { tr } from '../../i18n';
+import { extractMediaContext } from '../context-extractor';
 
 export interface VideoSiteAdapter {
   id: string;
@@ -14,7 +19,12 @@ export interface VideoSiteAdapter {
    * DOM-scanning adapters MUST only inspect `targetVideo` so they never grab
    * an unrelated slide's `<video>` on feed sites like Douyin.
    */
-  extract(doc: Document, url: URL, targetVideo?: HTMLVideoElement): MediaCandidate[];
+  extract(
+    doc: Document,
+    url: URL,
+    targetVideo?: HTMLVideoElement,
+    namingSettings?: Partial<FilenameRuleSettings>,
+  ): MediaCandidate[];
 }
 
 /**
@@ -25,18 +35,38 @@ const xiaohongshuAdapter: VideoSiteAdapter = {
   id: 'xiaohongshu',
   name: '小红书',
   match: (u) => /(^|\.)xiaohongshu\.com$/i.test(u.hostname),
-  extract(doc, _url, targetVideo) {
+  extract(doc, url, targetVideo, namingSettings) {
     const results: MediaCandidate[] = [];
     const videos = targetVideo ? [targetVideo] : Array.from(doc.querySelectorAll<HTMLVideoElement>('video'));
-    videos.forEach((v, idx) => {
+    videos.forEach((v) => {
       const src = v.currentSrc || v.src;
       if (src && /^https?:\/\//i.test(src)) {
+        const ctx = extractMediaContext(doc, url.href, v);
+        const origStem = extractOriginalUrlStem(src);
+        const resLabel = v.videoHeight ? `${v.videoHeight}P` : undefined;
         results.push({
           id: `xhs:${src}`,
           kind: 'video',
           url: src,
           previewUrl: v.poster || undefined,
-          filename: `${sanitizeFilename(doc.title || `xiaohongshu_${idx + 1}`)}.mp4`,
+          filename: formatMediaFilename(
+            {
+              url: src,
+              kind: 'video',
+              ext: 'mp4',
+              titleHint: ctx.title,
+              authorHint: ctx.author,
+              pageUrl: url.href,
+              pageTitle: doc.title,
+              originalNameHint: origStem,
+              resolution: resLabel,
+              titleIsPageFallback: ctx.titleIsPageFallback,
+            },
+            namingSettings,
+          ),
+          titleHint: ctx.title,
+          authorHint: ctx.author,
+          originalNameHint: origStem || undefined,
           format: 'MP4',
           width: v.videoWidth || undefined,
           height: v.videoHeight || undefined,
@@ -57,18 +87,38 @@ const douyinAdapter: VideoSiteAdapter = {
   id: 'douyin',
   name: '抖音',
   match: (u) => /(^|\.)douyin\.com$/i.test(u.hostname),
-  extract(doc, _url, targetVideo) {
+  extract(doc, url, targetVideo, namingSettings) {
     const results: MediaCandidate[] = [];
     const videos = targetVideo ? [targetVideo] : Array.from(doc.querySelectorAll<HTMLVideoElement>('video'));
-    videos.forEach((v, idx) => {
+    videos.forEach((v) => {
       const src = v.currentSrc || v.src || v.querySelector('source')?.src;
       if (src && /^https?:\/\//i.test(src)) {
+        const ctx = extractMediaContext(doc, url.href, v);
+        const origStem = extractOriginalUrlStem(src);
+        const resLabel = v.videoHeight ? `${v.videoHeight}P` : undefined;
         results.push({
           id: `douyin:${src}`,
           kind: 'video',
           url: src,
           previewUrl: v.poster || undefined,
-          filename: `${sanitizeFilename(doc.title || `douyin_${idx + 1}`)}.mp4`,
+          filename: formatMediaFilename(
+            {
+              url: src,
+              kind: 'video',
+              ext: 'mp4',
+              titleHint: ctx.title,
+              authorHint: ctx.author,
+              pageUrl: url.href,
+              pageTitle: doc.title,
+              originalNameHint: origStem,
+              resolution: resLabel,
+              titleIsPageFallback: ctx.titleIsPageFallback,
+            },
+            namingSettings,
+          ),
+          titleHint: ctx.title,
+          authorHint: ctx.author,
+          originalNameHint: origStem || undefined,
           format: 'MP4',
           width: v.videoWidth || undefined,
           height: v.videoHeight || undefined,
@@ -120,11 +170,9 @@ const bilibiliAdapter: VideoSiteAdapter = {
   id: 'bilibili',
   name: '哔哩哔哩',
   match: (u) => /(^|\.)bilibili\.com$/i.test(u.hostname) && u.pathname.startsWith('/video/'),
-  extract(doc, url) {
+  extract(doc, url, _targetVideo, namingSettings) {
     const results: MediaCandidate[] = [];
-    const title = sanitizeFilename(
-      doc.title.replace(/_哔哩哔哩_bilibili$/i, '').trim() || 'bilibili_video',
-    );
+    const ctx = extractMediaContext(doc, url.href);
     const coverUrl = extractBilibiliCover(doc);
     const scripts = Array.from(doc.querySelectorAll('script'));
     for (const s of scripts) {
@@ -201,6 +249,21 @@ const bilibiliAdapter: VideoSiteAdapter = {
           if (!vUrl || seenHeights.has(h)) continue;
           seenHeights.add(h);
           const codecTag = v.codecid === 7 ? 'H.264' : v.codecid === 12 ? 'HEVC' : v.codecid === 13 ? 'AV1' : 'MP4';
+          const resLabel = `${h || 1080}P`;
+          const baseFilename = formatMediaFilename(
+            {
+              url: vUrl,
+              kind: 'video',
+              ext: 'mp4',
+              titleHint: ctx.title,
+              authorHint: ctx.author,
+              pageUrl: url.href,
+              pageTitle: doc.title,
+              resolution: resLabel,
+              titleIsPageFallback: ctx.titleIsPageFallback,
+            },
+            namingSettings,
+          );
           results.push({
             id: `bili:${url.pathname}:${v.id}:${v.codecid ?? 0}`,
             kind: 'video',
@@ -209,12 +272,14 @@ const bilibiliAdapter: VideoSiteAdapter = {
             previewUrl: coverUrl,
             audioUrl,
             audioFallbackUrls,
-            filename: `${title}_${h || 1080}P.mp4`,
+            filename: baseFilename,
+            titleHint: ctx.title,
+            authorHint: ctx.author,
             format: 'DASH',
             width: v.width,
             height: v.height,
             adapterId: 'bilibili',
-            qualityLabel: tr('rt.labelLosslessMux', { label: `${h || 1080}P ${codecTag}` }),
+            qualityLabel: tr('rt.labelLosslessMux', { label: `${resLabel} ${codecTag}` }),
             requiresMux: true,
           });
           if (results.length >= 3) break;
@@ -243,6 +308,7 @@ export function extractAdapterVideos(
   doc: Document,
   pageUrl: string,
   targetVideo?: HTMLVideoElement,
+  namingSettings?: Partial<FilenameRuleSettings>,
 ): MediaCandidate[] {
   let parsed: URL;
   try {
@@ -254,7 +320,7 @@ export function extractAdapterVideos(
   const out: MediaCandidate[] = [];
   for (const adapter of active) {
     if (adapter.match(parsed)) {
-      out.push(...adapter.extract(doc, parsed, targetVideo));
+      out.push(...adapter.extract(doc, parsed, targetVideo, namingSettings));
     }
   }
   return out;

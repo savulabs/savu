@@ -1,7 +1,11 @@
 import {
   applyAutoSubdir,
   applyConvertExtension,
+  cleanMediaTitleHint,
+  extractOriginalUrlStem,
   formatBytes,
+  formatMediaFilename,
+  inferFormatFromUrl,
   normalizeMediaUrl,
   sanitizeFilename,
 } from '../lib/filename';
@@ -74,11 +78,42 @@ export async function handleSaveMedia(
     /^(webp|avif)$/i.test(payload.candidate.format);
 
   const isHls = payload.candidate.format === 'HLS' || /\.m3u8(?:$|\?)/i.test(payload.candidate.url);
+  const resolvedCandidateFilename = payload.candidate.customFilename
+    ? payload.candidate.filename
+    : (() => {
+        const extMatch = payload.candidate.filename.match(/\.([a-z0-9]{2,5})$/i);
+        const inferredExt = isHls
+          ? 'mp4'
+          : extMatch?.[1]?.toLowerCase() ||
+            inferFormatFromUrl(payload.candidate.url, payload.candidate.kind);
+        const cleanPage = cleanMediaTitleHint(payload.pageTitle, { stripHashtags: false });
+        const titleIsPageFallback =
+          payload.candidate.kind === 'image' &&
+          (!payload.candidate.titleHint || payload.candidate.titleHint === cleanPage);
+        return formatMediaFilename(
+          {
+            url: payload.candidate.url,
+            kind: payload.candidate.kind,
+            ext: inferredExt,
+            titleHint: payload.candidate.titleHint,
+            authorHint: payload.candidate.authorHint,
+            pageUrl: payload.pageUrl,
+            pageTitle: payload.pageTitle,
+            originalNameHint:
+              payload.candidate.originalNameHint || extractOriginalUrlStem(payload.candidate.url),
+            resolution: payload.candidate.height ? `${payload.candidate.height}P` : undefined,
+            titleIsPageFallback,
+            batchIndex: payload.batchIndex,
+          },
+          settings,
+        );
+      })();
   const baseExpected = sanitizeFilename(
-    applyConvertExtension(payload.candidate.filename, payload.candidate.format, convertMode),
+    applyConvertExtension(resolvedCandidateFilename, payload.candidate.format, convertMode),
   );
   const hlsStem = baseExpected.replace(/\.[a-z0-9]{2,5}$/i, '') || 'hls_media';
   const expectedFilename = isHls ? `${hlsStem}.mp4` : baseExpected;
+  const candidateForPrepare = { ...payload.candidate, filename: expectedFilename };
 
   const record: SaveRecord = {
     id: `rec_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
@@ -476,7 +511,7 @@ export async function handleSaveMedia(
     }
 
     const prepared = await fetchAndPrepareBytes(
-      payload.candidate,
+      candidateForPrepare,
       convertMode,
       payload.pageUrl,
       trackProgress

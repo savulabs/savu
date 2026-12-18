@@ -1,7 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FolderOpen, History, Image as ImageIcon, Settings as SettingsIcon } from 'lucide-react';
 import { BrandLogo } from '../../components/BrandLogo';
-import { normalizeMediaUrl } from '../../lib/filename';
+import {
+  extractOriginalUrlStem,
+  formatMediaFilename,
+  normalizeMediaUrl,
+} from '../../lib/filename';
 import { getStorageDisplayName, resolveLocale, setActiveRuntimeLocale, t } from '../../lib/i18n';
 import {
   DEFAULT_SETTINGS,
@@ -259,6 +263,11 @@ export default function App() {
         const sniffedItems = (sniffRes?.ok ? sniffRes.items : []) as MediaCandidate[];
         const domItems = (domRes?.ok ? domRes.items : []) as MediaCandidate[];
         const pagePoster = (domRes?.pagePoster as string | undefined) || undefined;
+        const pageContext = domRes?.pageContext as
+          | { title?: string; author?: string; titleIsPageFallback?: boolean }
+          | undefined;
+        const resolvedPageUrl = (domRes?.pageUrl as string | undefined) || activeTab.url || '';
+        const resolvedPageTitle = (domRes?.pageTitle as string | undefined) || activeTab.title || '';
 
         for (const item of domItems) {
           const enriched =
@@ -270,13 +279,40 @@ export default function App() {
         for (const item of sniffedItems) {
           const key = normalizeMediaUrl(item.url);
           if (!merged.has(key)) {
-            const enriched =
-              item.kind === 'video' &&
-              !item.previewUrl &&
-              (item.requiresMux || item.format === 'HLS') &&
-              pagePoster
-                ? { ...item, previewUrl: pagePoster }
-                : item;
+            const origStem = item.originalNameHint || extractOriginalUrlStem(item.url);
+            const extMatch = item.filename.match(/\.([a-z0-9]{2,5})$/i);
+            const ext = extMatch ? extMatch[1].toLowerCase() : item.kind === 'audio' ? 'mp3' : 'mp4';
+            const titleHint = pageContext?.title || item.titleHint;
+            const authorHint = pageContext?.author || item.authorHint;
+            const formattedName = formatMediaFilename(
+              {
+                url: item.url,
+                kind: item.kind,
+                ext,
+                titleHint,
+                authorHint,
+                pageUrl: resolvedPageUrl,
+                pageTitle: resolvedPageTitle,
+                originalNameHint: origStem,
+                resolution: item.height ? `${item.height}P` : undefined,
+                titleIsPageFallback: pageContext?.titleIsPageFallback,
+              },
+              settings,
+            );
+            const enriched: MediaCandidate = {
+              ...item,
+              filename: formattedName,
+              titleHint,
+              authorHint,
+              originalNameHint: origStem || undefined,
+              previewUrl:
+                item.kind === 'video' &&
+                !item.previewUrl &&
+                (item.requiresMux || item.format === 'HLS') &&
+                pagePoster
+                  ? pagePoster
+                  : item.previewUrl,
+            };
             merged.set(key, enriched);
           }
         }

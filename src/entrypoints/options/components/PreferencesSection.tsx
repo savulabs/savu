@@ -1,5 +1,10 @@
 import React from 'react';
 import {
+  DEFAULT_CUSTOM_FILENAME_TEMPLATE,
+  FILENAME_TEMPLATE_TOKENS,
+  formatMediaFilename,
+} from '../../../lib/filename';
+import {
   getStorageDisplayName,
   LOCALE_NATIVE_LABELS,
   SUPPORTED_LOCALES,
@@ -8,6 +13,7 @@ import {
 import { setDefaultStorage } from '../../../lib/storage';
 import type {
   AutoSubdirRule,
+  FilenameRule,
   ImageConvertMode,
   LanguagePreference,
   ResolvedLocale,
@@ -248,6 +254,123 @@ export function PreferencesSection({
             <option value="ym_host">{t(locale, 'settings.subdirYmHost')}</option>
           </select>
         </div>
+
+        {/* File Naming Rule + Custom Template */}
+        <div className="space-y-3 py-3.5">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <div className="text-xs font-bold text-[#17251f]">
+                {t(locale, 'settings.filenameRuleTitle')}
+              </div>
+              <div className="mt-0.5 text-[11.5px] text-[#5e7368]">
+                {t(locale, 'settings.filenameRuleDesc')}
+              </div>
+            </div>
+            <select
+              value={settings.filenameRule ?? 'smart_title'}
+              onChange={(e) =>
+                onUpdateSettings({ filenameRule: e.target.value as FilenameRule })
+              }
+              className="rounded-lg border border-[#cbd8d0] bg-white px-3 py-1.5 text-xs font-semibold"
+            >
+              <option value="smart_title">{t(locale, 'settings.filenameRuleSmart')}</option>
+              <option value="date_title">{t(locale, 'settings.filenameRuleDateTitle')}</option>
+              <option value="site_title">{t(locale, 'settings.filenameRuleSiteTitle')}</option>
+              <option value="date_author_title">
+                {t(locale, 'settings.filenameRuleDateAuthorTitle')}
+              </option>
+              <option value="original">{t(locale, 'settings.filenameRuleOriginal')}</option>
+              <option value="custom">{t(locale, 'settings.filenameRuleCustom')}</option>
+            </select>
+          </div>
+
+          {(settings.filenameRule ?? 'smart_title') === 'custom' && (
+            <div className="space-y-2 rounded-xl border border-[#e2ebe6] bg-[#f8faf8] p-3">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-[11px] font-bold text-[#17251f]">
+                  {t(locale, 'settings.filenameTemplateLabel')}
+                </label>
+                <span className="text-[11px] text-[#5e7368]">
+                  {t(locale, 'settings.filenameTemplateHint')}
+                </span>
+              </div>
+              <input
+                type="text"
+                value={settings.customFilenameTemplate ?? DEFAULT_CUSTOM_FILENAME_TEMPLATE}
+                placeholder={DEFAULT_CUSTOM_FILENAME_TEMPLATE}
+                onChange={(e) =>
+                  onUpdateSettings({ customFilenameTemplate: e.target.value })
+                }
+                className="w-full rounded-lg border border-[#cbd8d0] bg-white px-3 py-1.5 font-mono text-xs text-[#17251f] focus:border-[#176249] focus:outline-none"
+              />
+              <div className="flex flex-wrap gap-1.5">
+                {FILENAME_TEMPLATE_TOKENS.map((token) => (
+                  <button
+                    key={token}
+                    type="button"
+                    onClick={() => {
+                      const cur = (
+                        settings.customFilenameTemplate ?? DEFAULT_CUSTOM_FILENAME_TEMPLATE
+                      ).trim();
+                      const next = cur
+                        ? cur.endsWith('_') || cur.endsWith('-') || cur.endsWith(' ')
+                          ? `${cur}${token}`
+                          : `${cur}_${token}`
+                        : token;
+                      onUpdateSettings({ customFilenameTemplate: next });
+                    }}
+                    className="rounded-md border border-[#cfe0d7] bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-[#176249] transition hover:border-[#176249] hover:bg-[#edf5f0]"
+                  >
+                    +{token}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-center gap-2 rounded-lg bg-[#f4f8f5] px-3 py-1.5 text-[11.5px] text-[#466053]">
+            <span className="shrink-0 font-semibold text-[#5e7368]">
+              {t(locale, 'settings.filenamePreviewLabel')}
+            </span>
+            <code className="truncate font-mono font-semibold text-[#176249]">
+              {formatMediaFilename(
+                {
+                  kind: 'video',
+                  ext: 'mp4',
+                  titleHint: t(locale, 'settings.filenameSampleTitle'),
+                  authorHint: t(locale, 'settings.filenameSampleAuthor'),
+                  pageUrl: 'https://www.xiaohongshu.com/explore/demo',
+                  originalNameHint: '01e7f9a2b3c4d5e6_259',
+                  resolution: '1080P',
+                  batchIndex:
+                    (settings.filenameRule ?? 'smart_title') === 'custom' &&
+                    /\{index\}/i.test(settings.customFilenameTemplate || '')
+                      ? 1
+                      : undefined,
+                },
+                settings,
+              )}
+            </code>
+          </div>
+        </div>
+
+        {/* Strip #hashtags from extracted titles */}
+        <label className="flex cursor-pointer items-center justify-between gap-4 py-3.5">
+          <div>
+            <div className="text-xs font-bold text-[#17251f]">
+              {t(locale, 'settings.stripHashtagsTitle')}
+            </div>
+            <div className="mt-0.5 text-[11.5px] text-[#5e7368]">
+              {t(locale, 'settings.stripHashtagsDesc')}
+            </div>
+          </div>
+          <input
+            type="checkbox"
+            checked={settings.stripFilenameHashtags ?? true}
+            onChange={(e) => onUpdateSettings({ stripFilenameHashtags: e.target.checked })}
+            className="h-4 w-4 accent-[#176249]"
+          />
+        </label>
       </div>
 
       {/* Keyboard Shortcuts */}

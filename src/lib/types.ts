@@ -10,6 +10,14 @@ export type ImageConvertMode = 'original' | 'png' | 'jpeg';
 
 export type AutoSubdirRule = 'none' | 'host' | 'ym' | 'ym_host';
 
+export type FilenameRule =
+  | 'smart_title'
+  | 'date_title'
+  | 'site_title'
+  | 'date_author_title'
+  | 'original'
+  | 'custom';
+
 export type NasBrand = 'ugreen' | 'fnos' | 'synology' | 'zspace' | 'custom';
 
 export type CloudBrand =
@@ -171,6 +179,14 @@ export interface MediaCandidate {
   unsupportedReason?: string;
   /** Timestamp (ms) when this stream was last actively detected/buffered */
   lastActiveAt?: number;
+  /** Semantic title extracted from the DOM/note context for smart naming */
+  titleHint?: string;
+  /** Semantic author/creator name extracted from DOM context */
+  authorHint?: string;
+  /** Decoded original URL basename stem before templating */
+  originalNameHint?: string;
+  /** True when user explicitly typed a custom filename in a confirmation modal */
+  customFilename?: boolean;
 }
 
 export type SaveProgressStage =
@@ -250,6 +266,12 @@ export interface SavuSettings {
   hlsDownloadSubtitles?: boolean;
   imageConvertMode: ImageConvertMode;
   autoSubdirRule: AutoSubdirRule;
+  /** File naming rule preset or custom template */
+  filenameRule?: FilenameRule;
+  /** Custom filename template supporting {title}, {author}, {site}, {date}, {time}, {res}, {original}, {index} */
+  customFilenameTemplate?: string;
+  /** Automatically strip social-media #hashtags from extracted titles (default true) */
+  stripFilenameHashtags?: boolean;
   localBatchZipEnabled: boolean;
   localBatchZipThreshold: number;
   /** Disabled domain hostnames */
@@ -283,6 +305,7 @@ export interface SaveMediaPayload {
   pageTitle: string;
   convertMode?: ImageConvertMode;
   batchId?: string;
+  batchIndex?: number;
 }
 
 export interface SaveScreenshotPayload {
