@@ -905,6 +905,38 @@ document.querySelectorAll('.promo-lang-btn').forEach((btn) => {
   });
 });
 
+// Sync language seamlessly if changed in VitePress Docs (another tab or before Browser Back)
+function syncFromSharedLangStorage() {
+  try {
+    const saved = normalizeSavedLang(localStorage.getItem('savu_lang'));
+    if (!saved || saved === lang) return;
+    if (document.documentElement.dataset.staticLang) {
+      const targetPath = LOCALE_PATHS[saved] || '/';
+      if (window.location.pathname !== targetPath) {
+        window.location.replace(`${targetPath}${window.location.hash || ''}`);
+        return;
+      }
+    }
+    lang = saved;
+    applyI18n();
+  } catch {
+    // ignore storage access errors
+  }
+}
+
+window.addEventListener('storage', (e) => {
+  if (e.key === 'savu_lang') syncFromSharedLangStorage();
+});
+
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) syncFromSharedLangStorage();
+});
+
 // Boot
+try {
+  if (lang) localStorage.setItem('savu_lang', lang);
+} catch {
+  // ignore storage access errors
+}
 applyI18n();
 resumeAllTimers();
