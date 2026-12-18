@@ -93,6 +93,12 @@ export default defineConfig({
     ['meta', { property: 'og:image:width', content: '1280' }],
     ['meta', { property: 'og:image:height', content: '640' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    [
+      'script',
+      {},
+      'window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };',
+    ],
+    ['script', { defer: '', src: '/_vercel/insights/script.js' }],
   ],
 
   themeConfig: {
