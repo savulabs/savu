@@ -3,7 +3,7 @@
     "message": "Savu · 网页素材采集与取用"
   },
   "extDescription": {
-    "message": "悬停、拖拽或批量保存网页原图、无损 DASH/M3U8 视频、音频、截图与 HTML，直存绿联/飞牛/群晖等私有 NAS、百度网盘、OneDrive 或本地，并支持跨网页选件回传。"
+    "message": "悬停、拖拽或批量保存网页原图、无损 DASH/M3U8 视频、音频、截图与 HTML，直存本地、私有 NAS (WebDAV)、百度网盘或主流云盘，并支持跨网页选件回传。"
   },
   "actionTitle": {
     "message": "打开 Savu 采集侧边栏"
