@@ -57,6 +57,8 @@ export default function App() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const activeTabIdRef = useRef<number | null>(null);
   const activeTabUrlRef = useRef<string>('');
+  const currentWindowIdRef = useRef<number | null>(null);
+  const scanSeqRef = useRef(0);
   const [appendedCount, setAppendedCount] = useState(0);
   const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
@@ -173,19 +175,41 @@ export default function App() {
 
   const scanActiveTab = useCallback(
     async (withSmall = includeSmall, mode: 'replace' | 'append' = 'replace') => {
+      const seq = ++scanSeqRef.current;
+      const withTimeout = <T,>(promise: Promise<T>, ms = 4000): Promise<T | null> =>
+        Promise.race([
+          promise.catch(() => null),
+          new Promise<null>((resolve) => window.setTimeout(() => resolve(null), ms)),
+        ]);
+      const stripHash = (rawUrl: string): string => {
+        try {
+          const u = new URL(rawUrl);
+          u.hash = '';
+          return u.toString();
+        } catch {
+          return rawUrl.split('#')[0] || rawUrl;
+        }
+      };
+
       if (mode === 'replace') setScanning(true);
       try {
         const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        if (seq !== scanSeqRef.current) return;
         if (!activeTab?.id) {
           if (mode === 'replace') setCandidates([]);
           activeTabIdRef.current = null;
           activeTabUrlRef.current = '';
           return;
         }
+        if (typeof activeTab.windowId === 'number') {
+          currentWindowIdRef.current = activeTab.windowId;
+        }
+        const nextUrlKey = stripHash(activeTab.url || '');
+        const prevUrlKey = stripHash(activeTabUrlRef.current || '');
         const tabChanged =
           activeTabIdRef.current !== null &&
           (activeTabIdRef.current !== activeTab.id ||
-            (activeTab.url && activeTabUrlRef.current && activeTabUrlRef.current !== activeTab.url));
+            (Boolean(nextUrlKey) && Boolean(prevUrlKey) && prevUrlKey !== nextUrlKey));
         activeTabIdRef.current = activeTab.id;
         activeTabUrlRef.current = activeTab.url || '';
 
@@ -198,20 +222,38 @@ export default function App() {
           setPlayingAudioId(null);
         }
 
-        const [domRes, sniffRes] = await Promise.all([
-          chrome.tabs
-            .sendMessage(activeTab.id, {
+        const queryDom = () =>
+          withTimeout(
+            chrome.tabs.sendMessage(activeTab.id!, {
               type: 'SAVU_SCAN_PAGE',
               payload: { includeSmall: withSmall },
-            })
-            .catch(() => null),
-          chrome.runtime
-            .sendMessage({
+            }),
+          );
+
+        let [domRes, sniffRes] = await Promise.all([
+          queryDom(),
+          withTimeout(
+            chrome.runtime.sendMessage({
               type: 'SAVU_GET_SNIFFED_MEDIA',
               payload: { tabId: activeTab.id, pageTitle: activeTab.title || '' },
-            })
-            .catch(() => null),
+            }),
+          ),
         ]);
+        if (seq !== scanSeqRef.current) return;
+
+        // Recover gracefully when side panel opens on a pre-existing HTTP(S) tab whose content script was not injected yet
+        if (!domRes?.ok && activeTab.url && /^https?:\/\//i.test(activeTab.url)) {
+          await withTimeout(
+            chrome.runtime.sendMessage({
+              type: 'SAVU_ENSURE_CONTENT_SCRIPT',
+              payload: { tabId: activeTab.id },
+            }),
+            2500,
+          );
+          if (seq !== scanSeqRef.current) return;
+          domRes = await queryDom();
+          if (seq !== scanSeqRef.current) return;
+        }
 
         const merged = new Map<string, MediaCandidate>();
         const sniffedItems = (sniffRes?.ok ? sniffRes.items : []) as MediaCandidate[];
@@ -254,17 +296,31 @@ export default function App() {
         } else {
           setAppendedCount(0);
           setCandidates(list);
+          // Prune stale IDs if the same page re-scanned with updated URLs so ghost selections never accumulate
+          const validIds = new Set(list.map((it) => it.id));
+          setSelectedIds((prev) => {
+            if (prev.size === 0) return prev;
+            let changed = false;
+            const next = new Set<string>();
+            for (const id of prev) {
+              if (validIds.has(id)) next.add(id);
+              else changed = true;
+            }
+            return changed ? next : prev;
+          });
           if (!domRes?.ok && list.length === 0) {
             notify(t(locale, 'collect.cannotScan'));
           }
         }
       } catch {
-        if (mode === 'replace') {
+        if (seq === scanSeqRef.current && mode === 'replace') {
           setCandidates([]);
           notify(t(locale, 'collect.cannotScan'));
         }
       } finally {
-        if (mode === 'replace') setScanning(false);
+        if (seq === scanSeqRef.current && mode === 'replace') {
+          setScanning(false);
+        }
       }
     },
     [includeSmall, locale, notify],
@@ -312,7 +368,15 @@ export default function App() {
       }, delayMs);
     };
 
-    const onTabActivated = () => scheduleReplaceScan(200);
+    const onTabActivated = (activeInfo: chrome.tabs.OnActivatedInfo) => {
+      if (
+        currentWindowIdRef.current !== null &&
+        activeInfo.windowId !== currentWindowIdRef.current
+      ) {
+        return;
+      }
+      scheduleReplaceScan(200);
+    };
     const onTabUpdated = (tabId: number, changeInfo: chrome.tabs.OnUpdatedInfo) => {
       if (tabId !== activeTabIdRef.current) return;
       if (changeInfo.status === 'complete' || changeInfo.url) {
@@ -382,33 +446,38 @@ export default function App() {
   };
 
   const toggleSelect = (e: React.MouseEvent, id: string, idx: number) => {
-    const next = new Set(selectedIds);
-    if (e.shiftKey && lastClickIdx !== null) {
-      const [a, b] = [Math.min(lastClickIdx, idx), Math.max(lastClickIdx, idx)];
-      for (let i = a; i <= b; i++) {
-        const item = visibleCandidates[i];
-        if (item) next.add(item.id);
+    const isShift = e.shiftKey;
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (isShift && lastClickIdx !== null) {
+        const [a, b] = [Math.min(lastClickIdx, idx), Math.max(lastClickIdx, idx)];
+        for (let i = a; i <= b; i++) {
+          const item = visibleCandidates[i];
+          if (item) next.add(item.id);
+        }
+      } else if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
       }
-    } else if (next.has(id)) {
-      next.delete(id);
-    } else {
-      next.add(id);
-    }
-    setSelectedIds(next);
+      return next;
+    });
     setLastClickIdx(idx);
   };
 
   const handleSelectAll = () => {
     const targetStorageId = currentTargetOpt?.target.storageId;
-    const next = new Set(selectedIds);
-    for (const item of visibleCandidates) {
-      const saved = savedByUrl.get(normalizeMediaUrl(item.url)) ?? [];
-      const savedHere = Boolean(
-        targetStorageId && saved.some((r) => r.target.storageId === targetStorageId),
-      );
-      if (!skipSavedOnSelectAll || !savedHere) next.add(item.id);
-    }
-    setSelectedIds(next);
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      for (const item of visibleCandidates) {
+        const saved = savedByUrl.get(normalizeMediaUrl(item.url)) ?? [];
+        const savedHere = Boolean(
+          targetStorageId && saved.some((r) => r.target.storageId === targetStorageId),
+        );
+        if (!skipSavedOnSelectAll || !savedHere) next.add(item.id);
+      }
+      return next;
+    });
   };
 
   const handleLoadMore = async () => {
@@ -718,7 +787,7 @@ export default function App() {
       )}
 
       {toast && (
-        <div className="fixed right-3 bottom-14 left-3 z-50 rounded-lg bg-[#17251f] px-3 py-2 text-center text-xs text-white shadow-lg">
+        <div className="pointer-events-none fixed right-3 bottom-14 left-3 z-50 rounded-lg bg-[#17251f] px-3 py-2 text-center text-xs text-white shadow-lg">
           {toast}
         </div>
       )}

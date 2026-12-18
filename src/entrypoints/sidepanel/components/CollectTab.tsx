@@ -322,7 +322,7 @@ export function CollectTab({
                 <div
                   key={item.id}
                   onClick={(e) => onToggleSelect(e, item.id, idx)}
-                  className={`group relative cursor-pointer overflow-hidden rounded-lg border bg-white transition ${
+                  className={`group relative cursor-pointer overflow-hidden rounded-lg border bg-white transition select-none ${
                     selected
                       ? 'border-[#176249] ring-1 ring-[#176249]'
                       : 'border-[#cbd8d0] hover:border-[#176249]/60'
@@ -333,7 +333,8 @@ export function CollectTab({
                       <img
                         src={item.previewUrl}
                         alt={item.filename}
-                        className="h-full w-full object-cover"
+                        draggable={false}
+                        className="pointer-events-none h-full w-full object-cover"
                         loading="lazy"
                       />
                     ) : item.kind === 'video' && !item.requiresMux && item.format !== 'HLS' ? (
@@ -342,7 +343,7 @@ export function CollectTab({
                         muted
                         preload="metadata"
                         playsInline
-                        className="h-full w-full bg-[#17251f] object-cover"
+                        className="pointer-events-none h-full w-full bg-[#17251f] object-cover"
                       />
                     ) : item.kind === 'audio' ? (
                       <div className="grid h-full w-full place-items-center bg-[#f3e8ff] text-[#6b21a8]">

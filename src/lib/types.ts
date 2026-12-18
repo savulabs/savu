@@ -351,6 +351,7 @@ export type RuntimeMessage =
   | { type: 'SAVU_PROBE_HLS_META'; payload: { urls: string[]; pageUrl?: string } }
   | { type: 'SAVU_REPORT_TAB_MEDIA_COUNT'; payload: { domCount: number; domMediaUrls?: string[] } }
   | { type: 'SAVU_SYNC_TAB_BADGE_COUNT'; payload: { tabId: number; count: number } }
+  | { type: 'SAVU_ENSURE_CONTENT_SCRIPT'; payload: { tabId: number } }
   | { type: 'SAVU_SCAN_PAGE'; payload?: { includeSmall?: boolean } }
   | { type: 'SAVU_LOAD_MORE_START' }
   | {

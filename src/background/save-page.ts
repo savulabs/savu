@@ -46,8 +46,6 @@ import {
 import { handleSaveMedia } from './save-media';
 
 export async function handleSaveHtml(payload: SaveHtmlPayload): Promise<SaveRecord> {
-  incrementActiveTasks();
-
   const settings = await getSettings();
   const storages = await getStorages();
   const def = await getDefaultStorage();
@@ -99,6 +97,7 @@ export async function handleSaveHtml(payload: SaveHtmlPayload): Promise<SaveReco
   await upsertRecord(record);
 
   let hadError = false;
+  incrementActiveTasks();
   try {
     if (profile.kind === 'local') {
       const dataUrl = `data:text/html;charset=utf-8;base64,${uint8ToBase64(bytes)}`;
@@ -157,8 +156,6 @@ export async function handleSaveScreenshot(
   payload: SaveScreenshotPayload,
   originTabId?: number,
 ): Promise<SaveRecord> {
-  incrementActiveTasks();
-
   const settings = await getSettings();
   const locale = resolveLocale(settings.language);
   const storages = await getStorages();
@@ -219,6 +216,7 @@ export async function handleSaveScreenshot(
   }
 
   let hadError = false;
+  incrementActiveTasks();
   try {
     if (profile.kind === 'local') {
       emitProgress({
@@ -555,7 +553,6 @@ export async function handleSaveBatch(payload: {
     payload.items.length >= settings.localBatchZipThreshold &&
     !payload.items.some((item) => item.requiresMux || item.format === 'HLS')
   ) {
-    incrementActiveTasks();
     const results: SaveRecord[] = [];
     let host = 'web';
     try {
@@ -578,6 +575,7 @@ export async function handleSaveBatch(payload: {
       format: string;
     }> = [];
 
+    incrementActiveTasks();
     try {
       for (const item of payload.items) {
         try {
@@ -735,11 +733,9 @@ export async function handleUploadDroppedLocalFile(payload: {
   mime: string;
   base64: string;
 }): Promise<SaveRecord> {
-  incrementActiveTasks();
   const storages = await getStorages();
   const profile = storages.find((s) => s.id === payload.storageId);
   if (!profile) {
-    decrementActiveTasks(true);
     throw new Error('Target storage not found');
   }
   const effectiveDir = payload.dir || profile.defaultDir || '/';
@@ -784,6 +780,7 @@ export async function handleUploadDroppedLocalFile(payload: {
   const taskSignal = taskAc.signal;
 
   let hadError = false;
+  incrementActiveTasks();
   try {
     emitProgress({
       recordId: record.id,

@@ -105,6 +105,7 @@ export function downloadViaChrome(
 
     const cleanup = () => {
       chrome.downloads.onChanged.removeListener(onChanged);
+      chrome.downloads.onErased?.removeListener(onErased);
       signal?.removeEventListener('abort', onAbort);
       if (pollTimer !== undefined) {
         clearInterval(pollTimer);
@@ -135,12 +136,26 @@ export function downloadViaChrome(
       reject(new Error(message));
     };
 
+    const onErased = (erasedId: number) => {
+      if (settled || targetDownloadId === undefined || erasedId !== targetDownloadId) return;
+      // Download was removed from Chrome history after creation; settle instead of hanging forever
+      finishSuccess(erasedId);
+    };
+
+    let missingPolls = 0;
     const checkCurrentState = (id: number) => {
       if (settled) return;
       chrome.downloads.search({ id }, (items) => {
         if (settled) return;
         const item = items?.[0];
-        if (!item) return;
+        if (!item) {
+          missingPolls++;
+          if (missingPolls >= 2) {
+            finishSuccess(id);
+          }
+          return;
+        }
+        missingPolls = 0;
         if (item.state === 'complete') {
           finishSuccess(id, item.filename);
         } else if (item.state === 'interrupted') {
@@ -166,6 +181,7 @@ export function downloadViaChrome(
     };
 
     chrome.downloads.onChanged.addListener(onChanged);
+    chrome.downloads.onErased?.addListener(onErased);
 
     chrome.downloads.download(
       {

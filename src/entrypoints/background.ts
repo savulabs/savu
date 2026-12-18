@@ -17,6 +17,7 @@ import {
   cancelTask,
   emitProgress,
   refreshTabResourceBadge,
+  resetToolbarBadgeOnStartup,
   tabDomCounts,
   tabDomMediaUrls,
   tabSidepanelCountOverride,
@@ -79,6 +80,7 @@ export default defineBackground(() => {
       .catch(() => {});
   });
   cleanupStaleProcessingRecords();
+  resetToolbarBadgeOnStartup();
 
   chrome.tabs.onRemoved.addListener((tabId) => {
     tabDomCounts.delete(tabId);
@@ -583,6 +585,13 @@ export default defineBackground(() => {
           if (typeof tabId === 'number') {
             tabSidepanelCountOverride.set(tabId, Math.max(0, Number(msg.payload.count) || 0));
             refreshTabResourceBadge(tabId);
+          }
+          return { ok: true };
+        }
+        case 'SAVU_ENSURE_CONTENT_SCRIPT': {
+          const tabId = msg.payload?.tabId;
+          if (typeof tabId === 'number') {
+            await ensureContentScriptOnTabIfNeeded(tabId);
           }
           return { ok: true };
         }

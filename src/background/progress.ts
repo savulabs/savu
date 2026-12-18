@@ -4,6 +4,8 @@ import { getSniffedCandidatesForTab } from '../lib/media/media-sniffer';
 import type { SaveProgressInfo } from '../lib/types';
 
 let activeTasks = 0;
+let badgeGeneration = 0;
+let errorFlashTimer: ReturnType<typeof setTimeout> | null = null;
 
 export const activeProgress = new Map<string, SaveProgressInfo>();
 export const progressOriginTab = new Map<string, number>();
@@ -135,14 +137,28 @@ export function refreshTabResourceBadge(tabId: number): void {
   chrome.action.setBadgeText({ tabId, text }).catch(() => {});
 }
 
-export function refreshAllOpenTabBadges(): void {
+export function refreshAllOpenTabBadges(expectedGen?: number): void {
+  const gen = expectedGen ?? badgeGeneration;
   chrome.tabs.query({}, (tabs) => {
+    if (gen !== badgeGeneration || activeTasks > 0) return;
     for (const tab of tabs) {
       if (typeof tab.id === 'number') {
         refreshTabResourceBadge(tab.id);
       }
     }
   });
+}
+
+export function resetToolbarBadgeOnStartup(): void {
+  activeTasks = 0;
+  badgeGeneration++;
+  if (errorFlashTimer !== null) {
+    clearTimeout(errorFlashTimer);
+    errorFlashTimer = null;
+  }
+  const gen = badgeGeneration;
+  chrome.action.setBadgeText({ text: '' }).catch(() => {});
+  refreshAllOpenTabBadges(gen);
 }
 
 export function emitProgress(info: SaveProgressInfo): void {
@@ -168,10 +184,13 @@ export function emitProgress(info: SaveProgressInfo): void {
   }
 }
 
-export function setBadgeOnAllTabs(text: string, color: string): void {
+export function setBadgeOnAllTabs(text: string, color: string, expectedGen?: number): void {
+  const gen = expectedGen ?? badgeGeneration;
   chrome.action.setBadgeBackgroundColor({ color }).catch(() => {});
   chrome.action.setBadgeText({ text }).catch(() => {});
   chrome.tabs.query({}, (tabs) => {
+    // Guard against stale async callbacks overwriting a newer cleared/updated badge state
+    if (gen !== badgeGeneration) return;
     for (const tab of tabs) {
       if (typeof tab.id === 'number') {
         chrome.action.setBadgeBackgroundColor({ tabId: tab.id, color }).catch(() => {});
@@ -182,20 +201,29 @@ export function setBadgeOnAllTabs(text: string, color: string): void {
 }
 
 export function updateToolbarBadge(errorFlash = false): void {
+  badgeGeneration++;
+  const gen = badgeGeneration;
+  if (errorFlashTimer !== null) {
+    clearTimeout(errorFlashTimer);
+    errorFlashTimer = null;
+  }
   if (activeTasks > 0) {
-    setBadgeOnAllTabs(`↓${activeTasks}`, '#0f766e');
+    setBadgeOnAllTabs(`↓${activeTasks}`, '#0f766e', gen);
     return;
   }
   if (errorFlash) {
-    setBadgeOnAllTabs('!', '#b91c1c');
-    setTimeout(() => {
-      if (activeTasks === 0) {
+    setBadgeOnAllTabs('!', '#b91c1c', gen);
+    errorFlashTimer = setTimeout(() => {
+      errorFlashTimer = null;
+      if (activeTasks === 0 && gen === badgeGeneration) {
+        badgeGeneration++;
+        const nextGen = badgeGeneration;
         chrome.action.setBadgeText({ text: '' }).catch(() => {});
-        refreshAllOpenTabBadges();
+        refreshAllOpenTabBadges(nextGen);
       }
     }, 3500);
     return;
   }
   chrome.action.setBadgeText({ text: '' }).catch(() => {});
-  refreshAllOpenTabBadges();
+  refreshAllOpenTabBadges(gen);
 }

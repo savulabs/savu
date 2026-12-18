@@ -39,8 +39,6 @@ export async function handleSaveMedia(
   payload: SaveMediaPayload,
   originTabId?: number,
 ): Promise<SaveRecord> {
-  incrementActiveTasks();
-
   const settings = await getSettings();
   const storages = await getStorages();
   const profile = storages.find((s) => s.id === payload.target.storageId);
@@ -120,6 +118,7 @@ export async function handleSaveMedia(
     profile?.kind === 'cloud';
 
   let hadError = false;
+  incrementActiveTasks();
   try {
     if (!profile) {
       throw new Error(tr('rt.storageMissing'));
