@@ -93,8 +93,8 @@ https://github.com/user-attachments/assets/c16f9923-eef9-4ad0-8b41-2fac1d0907e3
 
 ## インストール
 
-- **Chrome ウェブストア**：*審査中*
-- **Microsoft Edge アドオン**：*審査中*
+- **Chrome ウェブストア**：[Chrome に追加（推奨・自動更新対応）](https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc)
+- **Microsoft Edge アドオン**：[Edge に追加（推奨・自動更新対応）](https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh)
 
 ### 直接 ZIP の手動読み込み（今すぐ利用可能）
 

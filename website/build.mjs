@@ -159,7 +159,11 @@ function prerenderHomePage(templateHtml, locale, hashes) {
         price: '0',
         priceCurrency: 'USD',
       },
-      sameAs: ['https://github.com/savulabs/savu'],
+      sameAs: [
+        'https://github.com/savulabs/savu',
+        'https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc',
+        'https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh',
+      ],
     },
     ...(faqItems.length
       ? [

@@ -93,8 +93,8 @@ NAS나 클라우드 파일을 로컬에 다시 내려받아 업로드할 필요�
 
 ## 빠른 설치
 
-- **Chrome 웹 스토어**: *심사 중*
-- **Microsoft Edge 추가 기능**: *심사 중*
+- **Chrome 웹 스토어**: [Chrome에 추가(권장 · 자동 업데이트)](https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc)
+- **Microsoft Edge 추가 기능**: [Edge에 추가(권장 · 자동 업데이트)](https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh)
 
 ### 직접 ZIP 수동 설치 (바로 사용 가능)
 

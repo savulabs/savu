@@ -93,8 +93,8 @@ https://github.com/user-attachments/assets/790d1dce-8ea5-4ebc-b093-4b483725223f
 
 ## 快速安裝
 
-- **Chrome 線上應用程式商店**：*審核中*
-- **Microsoft Edge 商店**：*審核中*
+- **Chrome 線上應用程式商店**：[立即安裝（推薦，支援自動更新）](https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc)
+- **Microsoft Edge 商店**：[立即安裝（推薦，支援自動更新）](https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh)
 
 ### 直接載入離線 ZIP 安裝包（立即可用）
 

@@ -93,8 +93,8 @@ Manage Local Computer, multiple Private NAS devices, and Cloud Drives simultaneo
 
 ## Installation
 
-- **Chrome Web Store**: *Under Review*
-- **Microsoft Edge Add-ons**: *Under Review*
+- **Chrome Web Store**: [Add to Chrome](https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc) *(Recommended — automatic updates)*
+- **Microsoft Edge Add-ons**: [Add to Edge](https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh) *(Recommended — automatic updates)*
 
 ### Direct ZIP Install (Available Now)
 

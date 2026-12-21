@@ -93,8 +93,8 @@ Verwalte lokalen Speicher, mehrere private NAS-Geräte und Cloud-Konten zentral 
 
 ## Installation
 
-- **Chrome Web Store**: *In Prüfung*
-- **Microsoft Edge Add-ons**: *In Prüfung*
+- **Chrome Web Store**: [Zu Chrome hinzufügen (Empfohlen – automatische Updates)](https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc)
+- **Microsoft Edge Add-ons**: [Zu Edge hinzufügen (Empfohlen – automatische Updates)](https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh)
 
 ### Direkte ZIP-Installation (Sofort verfügbar)
 

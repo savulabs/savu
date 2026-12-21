@@ -68,7 +68,9 @@
               "priceCurrency": "USD"
             },
             "sameAs": [
-              "https://github.com/savulabs/savu"
+              "https://github.com/savulabs/savu",
+              "https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc",
+              "https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh"
             ]
           },
           {
@@ -1062,10 +1064,52 @@
           <div class="closing-inner">
             <h2 data-i18n="close.title">Choose your browser &amp; start archiving</h2>
             <p data-i18n="close.desc">
-              100% local and private with zero cloud relay. Grab the prebuilt ZIP for Chrome &amp; Edge now — official browser stores are on the way.
+              100% local and private with zero cloud relay. Install directly from Chrome Web Store or Microsoft Edge Add-ons for automatic updates, or download the direct ZIP package from savu.top.
             </p>
 
             <div class="dl-grid">
+              <!-- Chrome Web Store -->
+              <a
+                class="dl-card live"
+                href="https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <div class="dl-card-top">
+                  <span class="dl-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                      <circle cx="12" cy="12" r="9.5" />
+                      <circle cx="12" cy="12" r="3.6" />
+                      <path d="M12 8.4h8.4M8.9 13.8 4.7 6.5M15.1 13.8l-4.2 7.3" />
+                    </svg>
+                  </span>
+                  <span class="dl-badge ready" data-i18n="dl.ready">Available</span>
+                </div>
+                <strong data-i18n="dl.chromeTitle">Chrome Web Store</strong>
+                <small data-i18n="dl.chromeDesc">1-click install with automatic updates for Chrome, Brave &amp; Arc.</small>
+                <span class="dl-card-action" data-i18n="dl.chromeBtn">Add to Chrome →</span>
+              </a>
+
+              <!-- Microsoft Edge Add-ons -->
+              <a
+                class="dl-card live"
+                href="https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <div class="dl-card-top">
+                  <span class="dl-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 12.2A9 9 0 1 0 13.5 21c3.3-.4 5.9-2.2 6.8-4.5-2.1 1-4.7 1.1-6.9-.1-1.9-1-2.8-2.9-2.2-4.6.5-1.5 2.1-2.3 3.7-2 1.8.3 2.7 1.9 2.2 3.5h3.9Z" />
+                    </svg>
+                  </span>
+                  <span class="dl-badge ready" data-i18n="dl.ready">Available</span>
+                </div>
+                <strong data-i18n="dl.edgeTitle">Microsoft Edge Add-ons</strong>
+                <small data-i18n="dl.edgeDesc">1-click install with automatic updates directly from Edge Add-ons.</small>
+                <span class="dl-card-action" data-i18n="dl.edgeBtn">Add to Edge →</span>
+              </a>
+
               <!-- Direct ZIP Download (Served via savu.top CDN) -->
               <a
                 class="dl-card live"
@@ -1084,40 +1128,8 @@
                 </div>
                 <strong data-i18n="dl.zipTitle">Direct Package (ZIP)</strong>
                 <small data-i18n="dl.zipDesc">Fast direct download from savu.top for Chrome, Edge, Brave &amp; Arc — no GitHub needed.</small>
-                <span class="dl-card-action" data-i18n="dl.zipBtn">Download ZIP (~740 KB) →</span>
+                <span class="dl-card-action" data-i18n="dl.zipBtn">Download ZIP (~790 KB) →</span>
               </a>
-
-              <!-- Chrome Web Store (Under Review — restore <a class="dl-card live" href="https://chromewebstore.google.com/detail/lmopjnllmnefkenbajoelhjjaflbkodc"> once approved) -->
-              <div class="dl-card soon" aria-disabled="true">
-                <div class="dl-card-top">
-                  <span class="dl-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                      <circle cx="12" cy="12" r="9.5" />
-                      <circle cx="12" cy="12" r="3.6" />
-                      <path d="M12 8.4h8.4M8.9 13.8 4.7 6.5M15.1 13.8l-4.2 7.3" />
-                    </svg>
-                  </span>
-                  <span class="dl-badge pending" data-i18n="dl.reviewing">Under Review</span>
-                </div>
-                <strong data-i18n="dl.chromeTitle">Chrome Web Store</strong>
-                <small data-i18n="dl.chromeDesc">1-click install with automatic updates for Chrome, Brave &amp; Arc.</small>
-                <span class="dl-card-action" data-i18n="dl.storeReviewing">Under store review · Use ZIP for now</span>
-              </div>
-
-              <!-- Microsoft Edge Add-ons (Under Review — restore <a class="dl-card live" href="https://microsoftedge.microsoft.com/addons/detail/geddlehnemmmhpbkncdkphfhlljpfkkh"> once approved) -->
-              <div class="dl-card soon" aria-disabled="true">
-                <div class="dl-card-top">
-                  <span class="dl-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M21 12.2A9 9 0 1 0 13.5 21c3.3-.4 5.9-2.2 6.8-4.5-2.1 1-4.7 1.1-6.9-.1-1.9-1-2.8-2.9-2.2-4.6.5-1.5 2.1-2.3 3.7-2 1.8.3 2.7 1.9 2.2 3.5h3.9Z" />
-                    </svg>
-                  </span>
-                  <span class="dl-badge pending" data-i18n="dl.reviewing">Under Review</span>
-                </div>
-                <strong data-i18n="dl.edgeTitle">Microsoft Edge Add-ons</strong>
-                <small data-i18n="dl.edgeDesc">1-click install with automatic updates directly from Edge Add-ons.</small>
-                <span class="dl-card-action" data-i18n="dl.storeReviewing">Under store review · Use ZIP for now</span>
-              </div>
 
               <!-- Firefox Add-ons (Reserved) -->
               <div class="dl-card soon" aria-disabled="true">
