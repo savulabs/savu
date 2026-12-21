@@ -359,6 +359,7 @@ export type RuntimeMessage =
   | { type: 'SAVU_WEBDAV_LIST'; payload: { storageId?: string; baseUrl?: string; username?: string; password?: string; dir: string } }
   | { type: 'SAVU_WEBDAV_MKDIR'; payload: { storageId?: string; baseUrl?: string; username?: string; password?: string; dir: string } }
   | { type: 'SAVU_WEBDAV_READ_FILE'; payload: { storageId: string; path: string } }
+  | { type: 'SAVU_READ_RECORD_FILE'; payload: { recordId: string } }
   | { type: 'SAVU_ONEDRIVE_AUTH'; payload?: { clientId?: string; storageId?: string; setAsDefault?: boolean } }
   | { type: 'SAVU_DROPBOX_AUTH'; payload?: { clientId?: string; storageId?: string; setAsDefault?: boolean } }
   | { type: 'SAVU_GOOGLEDRIVE_AUTH'; payload?: { clientId?: string; storageId?: string; setAsDefault?: boolean } }

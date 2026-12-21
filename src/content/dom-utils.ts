@@ -323,3 +323,23 @@ export function renderBrandBadgeHtml(brand: string): string {
   }
   return `<span class="savu-st-badge" style="background:#334155;color:#fff;">WD</span>`;
 }
+
+/** Shared search bar widget used across Shadow DOM file/folder modals to prevent markup/CSS drift */
+export function createTreeSearchBar(opts: {
+  value: string;
+  placeholder: string;
+  onInput: (nextValue: string) => void;
+}): { wrap: HTMLDivElement; input: HTMLInputElement } {
+  const wrap = document.createElement('div');
+  wrap.className = 'savu-tree-search-wrap';
+  const ico = document.createElement('span');
+  ico.className = 'savu-tree-search-ico';
+  ico.innerHTML = SVG_SEARCH;
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.value = opts.value;
+  input.placeholder = opts.placeholder;
+  input.oninput = () => opts.onInput(input.value);
+  wrap.append(ico, input);
+  return { wrap, input };
+}

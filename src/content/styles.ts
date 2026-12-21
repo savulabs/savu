@@ -6,6 +6,8 @@ export const SHADOW_STYLES = `
   * { box-sizing: border-box; }
   button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; outline: none; }
   button:focus-visible { box-shadow: 0 0 0 2px rgba(23, 98, 73, 0.35); }
+  input, select, textarea { font: inherit; color: inherit; box-sizing: border-box; }
+  input[type="text"], input[type="search"] { appearance: none; -webkit-appearance: none; }
 
   /* Refined compact 24px White Pill Hover (matches sleek PicturePicker scale) */
   .savu-hover {
@@ -755,6 +757,7 @@ export const SHADOW_STYLES = `
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    overflow-x: hidden;
     overscroll-behavior: contain;
     padding: 8px;
   }
@@ -762,6 +765,8 @@ export const SHADOW_STYLES = `
     display: flex;
     align-items: center;
     gap: 6px;
+    width: 100%;
+    min-width: 0;
     padding: 6px 8px;
     border-radius: 8px;
     font-size: 12px;
@@ -769,6 +774,13 @@ export const SHADOW_STYLES = `
     cursor: pointer;
     user-select: none;
     transition: background 0.12s;
+  }
+  .savu-tree-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .savu-tree-row:hover { background: #f2f7f4; }
   .savu-tree-row.selected {

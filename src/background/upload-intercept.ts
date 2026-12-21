@@ -12,7 +12,7 @@ function installUploadInterceptMainHook() {
     __SAVU_UPLOAD_INTERCEPT_ENABLED__?: boolean;
     showOpenFilePicker?: (options?: unknown) => Promise<unknown[]>;
   };
-  const HOOK_VERSION = 2;
+  const HOOK_VERSION = 3;
   win.__SAVU_UPLOAD_INTERCEPT_ENABLED__ = true;
   if (win.__SAVU_UPLOAD_HOOK_VERSION__ === HOOK_VERSION) return;
   if (typeof win.__SAVU_UPLOAD_HOOK_CLEANUP__ === 'function') {
@@ -65,7 +65,19 @@ function installUploadInterceptMainHook() {
     if (el) {
       interceptedInputs.delete(detail.token);
       bypassed.add(el);
+      try {
+        el.setAttribute('data-savu-bypass-once', '1');
+      } catch {
+        // ignore
+      }
       origClick.call(el);
+      window.setTimeout(() => {
+        try {
+          el.removeAttribute('data-savu-bypass-once');
+        } catch {
+          // ignore
+        }
+      }, 500);
     }
   };
 

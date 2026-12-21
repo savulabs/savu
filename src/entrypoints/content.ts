@@ -954,7 +954,7 @@ export default defineContentScript({
       e.stopPropagation();
       e.preventDefault();
       if (activeUploadMatch) {
-        openInPageNasPicker(ctx, activeUploadMatch, { showLocalFallback: false });
+        openInPageNasPicker(ctx, activeUploadMatch, { showLocalFallback: true });
       }
     });
 
@@ -1154,6 +1154,10 @@ export default defineContentScript({
           return;
         }
 
+        if (fileInput.getAttribute('data-savu-bypass-once') === '1') {
+          fileInput.removeAttribute('data-savu-bypass-once');
+          return;
+        }
         if (bypassNextInputClick === fileInput) {
           bypassNextInputClick = null;
           return;

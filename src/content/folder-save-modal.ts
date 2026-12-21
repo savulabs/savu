@@ -4,6 +4,7 @@ import { getStorageDisplayName, t } from '../lib/i18n';
 import type { MediaCandidate, SaveTarget, StorageProfile, WebDavEntry } from '../lib/types';
 import type { ContentCtx } from './context';
 import {
+  createTreeSearchBar,
   renderBrandBadgeHtml,
   SVG_CHECK,
   SVG_CHEVRON_D,
@@ -12,7 +13,6 @@ import {
   SVG_FOLDER_OPEN,
   SVG_FOLDER_PLUS,
   SVG_REFRESH,
-  SVG_SEARCH,
 } from './dom-utils';
 
 export async function openCustomFolderSaveModal(
@@ -322,21 +322,15 @@ export async function openCustomFolderSaveModal(
     crumbBar.append(crumbsWrap, actionsWrap);
     mainEl.appendChild(crumbBar);
 
-    // Search filter bar (matches FolderTree.tsx)
-    const searchWrap = document.createElement('div');
-    searchWrap.className = 'savu-tree-search-wrap';
-    const searchIco = document.createElement('span');
-    searchIco.className = 'savu-tree-search-ico';
-    searchIco.innerHTML = SVG_SEARCH;
-    const searchInput = document.createElement('input');
-    searchInput.type = 'text';
-    searchInput.value = filterText;
-    searchInput.placeholder = t(curLoc, 'tree.searchPlaceholder');
-    searchInput.oninput = () => {
-      filterText = searchInput.value;
-      renderTreeOnly();
-    };
-    searchWrap.append(searchIco, searchInput);
+    // Search filter bar (shared with reuse-modal.ts)
+    const { wrap: searchWrap } = createTreeSearchBar({
+      value: filterText,
+      placeholder: t(curLoc, 'tree.searchPlaceholder'),
+      onInput: (val) => {
+        filterText = val;
+        renderTreeOnly();
+      },
+    });
     mainEl.appendChild(searchWrap);
 
     // Inline New Folder input (Zero window.prompt)

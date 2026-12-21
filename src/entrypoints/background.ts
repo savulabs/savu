@@ -503,6 +503,105 @@ export default defineBackground(() => {
           const base64 = await arrayBufferToBase64(await blob.arrayBuffer());
           return { ok: true, base64, mime: contentType, size: blob.size };
         }
+        case 'SAVU_READ_RECORD_FILE': {
+          const [records, storages] = await Promise.all([getRecords(), getStorages()]);
+          const rec = records.find((r) => r.id === msg.payload.recordId);
+          if (!rec) return { ok: false, error: tr('rt.noDownloadId') };
+
+          if (rec.target.storageKind === 'webdav' || rec.target.storageKind === 'cloud') {
+            const profile = storages.find((s) => s.id === rec.target.storageId);
+            const dir = (rec.target.dir || '/').replace(/\/+$/, '');
+            const fallbackPath = `${dir.startsWith('/') ? dir : `/${dir}`}/${rec.actualFilename}`
+              .replace(/\/{2,}/g, '/');
+            const remotePath = rec.actualPath || fallbackPath;
+            if (isSupportedCloudProfile(profile)) {
+              const { blob, contentType } = await readCloudFile(profile, remotePath);
+              const base64 = await arrayBufferToBase64(await blob.arrayBuffer());
+              return {
+                ok: true,
+                base64,
+                mime: contentType,
+                size: blob.size,
+                filename: rec.actualFilename,
+              };
+            }
+            if (!profile?.webdav) return { ok: false, error: tr('rt.noRemoteStorage') };
+            const { blob, contentType } = await readWebDavFile(profile.webdav, remotePath);
+            const base64 = await arrayBufferToBase64(await blob.arrayBuffer());
+            return {
+              ok: true,
+              base64,
+              mime: contentType,
+              size: blob.size,
+              filename: rec.actualFilename,
+            };
+          }
+
+          // Local Computer record:
+          // 1) If user enabled "Allow access to file URLs", read the exact file directly from disk
+          if (rec.actualPath && chrome.extension?.isAllowedFileSchemeAccess) {
+            const allowed = await new Promise<boolean>((resolve) => {
+              chrome.extension.isAllowedFileSchemeAccess((ok) => resolve(Boolean(ok)));
+            });
+            if (allowed) {
+              try {
+                const normPath = rec.actualPath.replace(/\\/g, '/');
+                const fileUrl = normPath.startsWith('/')
+                  ? `file://${encodeURI(normPath)}`
+                  : `file:///${encodeURI(normPath)}`;
+                const res = await fetch(fileUrl);
+                if (res.ok) {
+                  const blob = await res.blob();
+                  const base64 = await arrayBufferToBase64(await blob.arrayBuffer());
+                  return {
+                    ok: true,
+                    base64,
+                    mime: blob.type || 'application/octet-stream',
+                    size: blob.size,
+                    filename: rec.actualFilename,
+                  };
+                }
+              } catch {
+                // fall through to HTTP source fallback
+              }
+            }
+          }
+
+          // 2) Seamless fallback for non-muxed HTTP(S) web media saved locally: re-fetch from sourceUrl
+          const isHttpSource = /^https?:\/\//i.test(rec.sourceUrl || '');
+          const isMuxedStream = /^(HLS|DASH)$/i.test(rec.format || '');
+          if (isHttpSource && !isMuxedStream) {
+            try {
+              const fetched = await withTempRefererRules(
+                [rec.sourceUrl],
+                rec.sourcePageUrl || rec.sourceUrl,
+                async () => {
+                  const res = await fetch(rec.sourceUrl);
+                  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                  const blob = await res.blob();
+                  const base64 = await arrayBufferToBase64(await blob.arrayBuffer());
+                  return {
+                    ok: true as const,
+                    base64,
+                    mime: blob.type || 'application/octet-stream',
+                    size: blob.size,
+                    filename: rec.actualFilename,
+                  };
+                },
+              );
+              return fetched;
+            } catch {
+              // fall through to local picker hint
+            }
+          }
+
+          return {
+            ok: false,
+            needsLocalPicker: true,
+            downloadId: rec.downloadId,
+            error: tr('rt.localReadNeedsPicker'),
+          };
+        }
         case 'SAVU_GET_SNIFFED_MEDIA': {
           const items = getSniffedCandidatesForTab(msg.payload.tabId, msg.payload.pageTitle);
           return { ok: true, items };
