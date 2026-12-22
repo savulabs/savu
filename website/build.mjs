@@ -147,7 +147,7 @@ function prerenderHomePage(templateHtml, locale, hashes) {
       name: 'Savu',
       applicationCategory: 'BrowserApplication',
       operatingSystem: 'Chrome, Edge, Chromium',
-      softwareVersion: '1.0.0',
+      softwareVersion: '1.0.1',
       isAccessibleForFree: true,
       license: 'https://github.com/savulabs/savu/blob/main/LICENSE',
       url: canonicalUrl,

@@ -1,6 +1,6 @@
 {
   "name": "savu",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Collect web images, lossless DASH/M3U8 videos, audio, screenshots, and HTML snapshots straight to Local, Private NAS (WebDAV), OneDrive, Dropbox, or Google Drive — and reuse them across web uploads.",
   "homepage": "https://savu.top/",
